@@ -1,5 +1,6 @@
 import { MESSAGES, ALIASES, ME } from './sample-data.js';
 import * as pgp from './pgp.js';
+import { t as tr } from './i18n/core.js';
 
 const QP = new URLSearchParams(location.search);
 const DEMO_BUILD = false;
@@ -23,7 +24,7 @@ if (DEMO && typeof document !== 'undefined')
   addEventListener('DOMContentLoaded', () => {
     const b = document.createElement('div');
     b.className = 'demo-mark';
-    b.textContent = 'Demo data';
+    b.textContent = tr('Demo data');
     document.body.append(b);
   });
 const LIVE = !DEMO;

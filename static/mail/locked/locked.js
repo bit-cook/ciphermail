@@ -1,4 +1,5 @@
 import { openWithPassword } from '../shared/pgp.js';
+import { t as tr, localeTag } from '../shared/i18n/core.js';
 
 const $ = s => document.querySelector(s);
 const token = location.pathname.split('/').filter(Boolean)[1] || '';
@@ -12,20 +13,25 @@ let data = null;
   const d = r ? await r.json().catch(() => ({})) : {};
   if (!r || !r.ok) {
     $('#lockh').textContent =
-      r && r.status === 404 ? 'This message is gone' : 'This message can’t be opened now';
-    $('#lockfrom').textContent = d.error || 'Try again in a few minutes.';
+      r && r.status === 404 ? tr('This message is gone') : tr('This message can’t be opened now');
+    $('#lockfrom').textContent = d.error || tr('Try again in a few minutes.');
     return;
   }
   data = d;
-  const until = new Date(d.expires).toLocaleString([], {
+  const until = new Date(d.expires).toLocaleString(localeTag(), {
     day: 'numeric',
     month: 'long',
     hour: '2-digit',
     minute: '2-digit',
   });
-  $('#lockfrom').textContent =
-    `From ${d.from}. It opens with the password they gave you, until ${until}.`;
-  if (d.hint) $('#lockhint').textContent = `Hint: ${d.hint}`;
+  $('#lockfrom').textContent = tr(
+    'From {from}. It opens with the password they gave you, until {until}.',
+    {
+      from: d.from,
+      until,
+    },
+  );
+  if (d.hint) $('#lockhint').textContent = tr('Hint: {hint}', { hint: d.hint });
   $('#lockfields').hidden = false;
   $('#lockacts').hidden = false;
   $('#lockpw').focus();
@@ -34,7 +40,7 @@ let data = null;
 $('#lockshow').onclick = () => {
   const i = $('#lockpw');
   i.type = i.type === 'password' ? 'text' : 'password';
-  $('#lockshow').textContent = i.type === 'password' ? 'Show' : 'Hide';
+  $('#lockshow').textContent = i.type === 'password' ? tr('Show') : tr('Hide');
 };
 $('#lockf').addEventListener('submit', async e => {
   e.preventDefault();
@@ -44,25 +50,25 @@ $('#lockf').addEventListener('submit', async e => {
     err = $('#lockerr');
   err.textContent = '';
   if (!pw) {
-    err.textContent = 'Type the password.';
+    err.textContent = tr('Type the password.');
     return;
   }
   b.setAttribute('aria-busy', 'true');
-  b.textContent = 'Opening…';
+  b.textContent = tr('Opening…');
   try {
     const m = await openWithPassword(data.armored, pw);
     $('#lockf').hidden = true;
     $('#lockmsg').hidden = false;
-    $('#locksubj').textContent = m.subject || '(no subject)';
-    $('#lockmeta').textContent = `From ${data.from}`;
+    $('#locksubj').textContent = m.subject || tr('(no subject)');
+    $('#lockmeta').textContent = tr('From {from}', { from: data.from });
     $('#lockbody').textContent = m.text;
     $('#locksubj').focus();
   } catch {
-    err.textContent = 'That password doesn’t open it.';
+    err.textContent = tr('That password doesn’t open it.');
     $('#lockpw').select();
   } finally {
     b.removeAttribute('aria-busy');
-    b.textContent = 'Open';
+    b.textContent = tr('Open');
   }
 });
 

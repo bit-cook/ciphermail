@@ -34,6 +34,9 @@ body {
   color: var(--ink);
   font:
     500 16px/1.45 'Geist',
+    'PingFang SC',
+    'Microsoft YaHei',
+    'Noto Sans CJK SC',
     ui-sans-serif,
     system-ui,
     sans-serif;
@@ -634,4 +637,31 @@ textarea::placeholder {
   margin-left: 0;
   padding-left: 24px;
   border-radius: 0 0 28px 28px;
+}
+.locale-switch {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 18px;
+  color: var(--mute);
+  font-size: 13px;
+}
+.locale-switch button {
+  padding: 5px 9px;
+  border-radius: 999px;
+  color: var(--mute);
+}
+.locale-switch button:hover,
+.locale-switch button:focus-visible {
+  color: var(--ink);
+  background: var(--plate-2);
+  outline: none;
+}
+.locale-switch button[aria-current='true'] {
+  color: var(--bg);
+  background: var(--accent);
+}
+.rail-locale {
+  margin: 10px 0 0;
+  padding: 0 8px;
 }

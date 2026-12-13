@@ -1,3 +1,5 @@
+import { t as tr } from './i18n/core.js';
+
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const esc = s =>
@@ -73,7 +75,7 @@ let lastUndo = null,
   lastUndoUntil = 0;
 const undoing = f => async () => {
   lastUndo = null;
-  toast('Undone');
+  toast(tr('Undone'));
   await f();
 };
 export function takeUndo() {
@@ -83,57 +85,57 @@ export function takeUndo() {
 }
 export function toast(text, action, ms) {
   const acts = Array.isArray(action) ? action : action ? [action] : [];
-  const und = acts.find(x => x.label === 'Undo');
+  const und = acts.find(x => x.label === 'Undo' || x.label === tr('Undo'));
   lastUndo = und ? und.run : null;
   lastUndoUntil = Date.now() + (ms || 8000);
-  let t = $('.toast');
+  let el = $('.toast');
   if (!t) {
     t = document.createElement('div');
-    t.className = 'toast';
-    t.setAttribute('role', 'status');
+    el.className = 'toast';
+    el.setAttribute('role', 'status');
     document.body.append(t);
   }
-  t.innerHTML = `<span>${esc(text)}</span>${acts.map((x, i) => `<button class="ta" type="button" data-i="${i}">${esc(x.label)}</button>`).join('')}<button class="tx" type="button" aria-label="Dismiss" title="Dismiss"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>`;
-  t.querySelector('.tx').onclick = () => {
+  el.innerHTML = `<span>${esc(text)}</span>${acts.map((x, i) => `<button class="ta" type="button" data-i="${i}">${esc(x.label)}</button>`).join('')}<button class="tx" type="button" aria-label="${tr('Dismiss')}" title="${tr('Dismiss')}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>`;
+  el.querySelector('.tx').onclick = () => {
     clearTimeout(tt);
-    t.classList.remove('on');
+    el.classList.remove('on');
     lastUndo = null;
   };
-  t.querySelectorAll('.ta').forEach(btn => {
+  el.querySelectorAll('.ta').forEach(btn => {
     const x = acts[+btn.dataset.i];
     btn.onclick =
-      x.label === 'Undo'
+      x.label === 'Undo' || x.label === tr('Undo')
         ? undoing(x.run)
         : () => {
             clearTimeout(tt);
-            t.classList.remove('on');
+            el.classList.remove('on');
             lastUndo = null;
             x.run();
           };
   });
   const pane = document.getElementById('pane'),
-    fab = document.querySelector('.fab');
+    fab = documenel.querySelector('.fab');
   const fr = fab && getComputedStyle(fab).display !== 'none' ? fab.getBoundingClientRect() : null;
   const desk = matchMedia('(min-width: 1024px), (hover: hover)').matches;
   const pr =
     !desk && pane && innerWidth > 760 && getComputedStyle(pane).display !== 'none'
       ? pane.getBoundingClientRect()
       : null;
-  t.style.left = pr ? `${pr.left + pr.width / 2}px` : '';
-  t.style.bottom = fr
+  el.style.left = pr ? `${pr.left + pr.width / 2}px` : '';
+  el.style.bottom = fr
     ? `${innerHeight - fr.top + 16}px`
     : pr
       ? `${innerHeight - pr.bottom + 20}px`
       : '';
-  t.style.zIndex = '';
+  el.style.zIndex = '';
   if (desk) {
-    t.style.left = '';
-    t.style.bottom = '';
-    const d = document.querySelector('.dock');
+    el.style.left = '';
+    el.style.bottom = '';
+    const d = documenel.querySelector('.dock');
     if (d && d.offsetWidth) {
       const dr = d.getBoundingClientRect(),
-        tw = t.offsetWidth || 320,
-        th = t.offsetHeight || 48,
+        tw = el.offsetWidth || 320,
+        th = el.offsetHeight || 48,
         W = innerWidth,
         H = innerHeight;
       const l = W / 2 - tw / 2,
@@ -144,15 +146,15 @@ export function toast(text, action, ms) {
         const left = dr.left,
           right = W - dr.right;
         if (Math.max(left, right) >= tw + 32)
-          t.style.left = `${Math.round(left >= right ? left / 2 : dr.right + right / 2)}px`;
-        else if (dr.top >= th + 24) t.style.bottom = `${Math.round(H - dr.top + 12)}px`;
-        else t.style.zIndex = '90';
+          el.style.left = `${Math.round(left >= right ? left / 2 : dr.right + right / 2)}px`;
+        else if (dr.top >= th + 24) el.style.bottom = `${Math.round(H - dr.top + 12)}px`;
+        else el.style.zIndex = '90';
       }
     }
   }
-  requestAnimationFrame(() => t.classList.add('on'));
+  requestAnimationFrame(() => el.classList.add('on'));
   clearTimeout(tt);
-  tt = setTimeout(() => t.classList.remove('on'), ms || (acts.length ? 6000 : 3200));
+  tt = setTimeout(() => el.classList.remove('on'), ms || (acts.length ? 6000 : 3200));
 }
 
 const LETTERED = ['foldoy.com', 'veil.no'];
@@ -160,24 +162,24 @@ export const artFor = (name, domain) =>
   `/static/mail/shared/art/${name}-${LETTERED.includes(domain) ? domain : 'blank'}.svg`;
 
 export const FREE_DOMAIN =
-  document.querySelector('meta[name="foldoy-free-domain"]')?.content || 'foldoy.com';
+  documenel.querySelector('meta[name="foldoy-free-domain"]')?.content || 'foldoy.com';
 export const FREE_DOMAINS = [
   ...new Set([
     FREE_DOMAIN,
-    ...(document.querySelector('meta[name="foldoy-free-domains"]')?.content || '')
+    ...(documenel.querySelector('meta[name="foldoy-free-domains"]')?.content || '')
       .split(',')
       .map(d => d.trim())
       .filter(Boolean),
   ]),
 ];
 export const CLOSED_DOMAINS = (
-  document.querySelector('meta[name="foldoy-closed-domains"]')?.content || ''
+  documenel.querySelector('meta[name="foldoy-closed-domains"]')?.content || ''
 )
   .split(',')
   .map(d => d.trim())
   .filter(Boolean);
 export const PLUS_DOMAINS = (
-  document.querySelector('meta[name="foldoy-plus-domains"]')?.content || ''
+  documenel.querySelector('meta[name="foldoy-plus-domains"]')?.content || ''
 )
   .split(',')
   .map(d => d.trim())
@@ -194,20 +196,20 @@ export function picker(
     domain = FREE_DOMAIN,
     domains = DOMAINS,
     note = '',
-    placeholder = 'yourname',
-    label = 'Name',
+    placeholder = tr('yourname'),
+    label = tr('Name'),
     onChange = () => {},
     onPreview = () => {},
   } = {},
 ) {
   const id = 'p' + Math.random().toString(36).slice(2, 7);
-  host.innerHTML = `
+  hosel.innerHTML = `
     <div class="field pick-field">
       <input id="${id}" name="name" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="32" placeholder="${esc(placeholder)}" value="${esc(name)}" aria-label="${esc(label)}">
       <span class="mirror" aria-hidden="true"></span>
       <button class="dom" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="${id}-m"><span class="dv">@${esc(domain)}</span><span class="chev">${'<svg viewBox="0 0 14 14"><path d="M3 5.5L7 9.5l4-4"/></svg>'}</span></button>
-      <div class="menu" id="${id}-m" role="listbox" aria-label="Domain" hidden>
-        ${domains.map(o => `<div class="opt${o.off ? ' off' : ''}" role="option" tabindex="-1" data-d="${o.d}" aria-selected="${o.d === domain}"${o.off ? ' aria-disabled="true"' : ''}><b>@${o.d}</b><span class="${o.plan === 'Free' || (o.off && !o.lock) ? '' : 'plus'}">${o.off && !o.lock ? `${o.plan}, opens soon` : o.plan}</span></div>`).join('')}
+      <div class="menu" id="${id}-m" role="listbox" aria-label="${tr('Domain')}" hidden>
+        ${domains.map(o => `<div class="opt${o.off ? ' off' : ''}" role="option" tabindex="-1" data-d="${o.d}" aria-selected="${o.d === domain}"${o.off ? ' aria-disabled="true"' : ''}><b>@${o.d}</b><span class="${o.plan === 'Free' || (o.off && !o.lock) ? '' : 'plus'}">${o.off && !o.lock ? `${o.plan}, ${tr('opens soon')}` : o.plan}</span></div>`).join('')}
         ${note ? `<p class="note" id="${id}-n"></p>` : ''}
       </div>
     </div>`;
@@ -328,7 +330,7 @@ export function picker(
   };
 }
 
-export function copy(text, done = 'Copied') {
+export function copy(text, done = tr('Copied')) {
   (navigator.clipboard?.writeText(text) || Promise.reject()).then(
     () => toast(done),
     () => {

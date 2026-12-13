@@ -2840,7 +2840,7 @@ body.dock-drag {
     width: 30px;
     height: 30px;
   }
-  :root[data-look='b'][data-pane='right'] .list .lbar [aria-label='Clear selection'] {
+  :root[data-look='b'][data-pane='right'] .list .lbar [data-act='unpick'] {
     display: none;
   }
   :root[data-look='b'][data-pane='right'] .list .lbar .lcount {

@@ -1,0 +1,25 @@
+name: i18n-check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check translation keys
+        run: node tools/check-i18n.mjs
+      - name: Check JavaScript syntax
+        run: |
+          node --check static/mail/inbox/inbox.js
+          node --check static/mail/inbox/early.js
+          node --check static/mail/signup/auth.js
+          node --check static/mail/locked/locked.js
+          node --check static/mail/shared/ui.js
+          node --check static/mail/shared/i18n/core.js
+          node --check static/mail/shared/i18n/boot.js

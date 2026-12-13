@@ -11,18 +11,18 @@
     return window.matchMedia && matchMedia(q).matches;
   };
   d.setAttribute('data-look', 'b');
-  var t = get('foldoy-theme') || 'dark';
+  var theme = get('foldoy-theme') || 'dark';
   d.setAttribute(
     'data-theme',
-    t === 'system'
+    theme === 'system'
       ? mq('(prefers-color-scheme: light)')
         ? 'light'
         : 'dark'
-      : t === 'light'
+      : theme === 'light'
         ? 'light'
         : 'dark',
   );
-  d.setAttribute('data-theme-pick', t);
+  d.setAttribute('data-theme-pick', theme);
   var a = get('foldoy-accent');
   if (a) d.setAttribute('data-accent', a);
   d.setAttribute('data-pane', get('foldoy-pane') === 'right' ? 'right' : 'full');
@@ -45,24 +45,43 @@
     'data-rail',
     !touch && (pref ? pref === 'min' : mq('(max-width: 1180px)')) ? 'min' : 'full',
   );
-  var names = {
-    drafts: 'Drafts',
-    sent: 'Sent',
-    starred: 'Starred',
-    snoozed: 'Snoozed',
-    scheduled: 'Scheduled',
-    archive: 'Archive',
-    junk: 'Junk',
-    trash: 'Trash',
-    all: 'All mail',
-  };
+  var en = d.lang === 'en';
+  var names = en
+    ? {
+        drafts: 'Drafts',
+        sent: 'Sent',
+        starred: 'Starred',
+        snoozed: 'Snoozed',
+        scheduled: 'Scheduled',
+        archive: 'Archive',
+        junk: 'Junk',
+        trash: 'Trash',
+        all: 'All mail',
+      }
+    : {
+        drafts: '草稿',
+        sent: '已发送',
+        starred: '星标',
+        snoozed: '稍后处理',
+        scheduled: '定时发送',
+        archive: '归档',
+        junk: '垃圾邮件',
+        trash: '废纸篓',
+        all: '所有邮件',
+      };
   var m = location.hash.match(/^#\/f\/([a-z]+)/),
     title = /^#\/s\//.test(location.hash)
-      ? 'Search'
+      ? en
+        ? 'Search'
+        : '搜索'
       : /^#\/settings/.test(location.hash)
-        ? 'Settings'
+        ? en
+          ? 'Settings'
+          : '设置'
         : /^#\/aliases/.test(location.hash)
-          ? 'Aliases'
+          ? en
+            ? 'Aliases'
+            : '别名'
           : m && names[m[1]];
   if (document.querySelector('meta[name="foldoy-fast-boot"]') && window.fetch && window.Promise) {
     var ask = function (path) {
@@ -95,7 +114,7 @@
     var mo = new MutationObserver(function () {
       var h = document.querySelector('#list .lh h1');
       if (h && h.textContent) {
-        if (h.textContent === 'Inbox') h.textContent = title;
+        if (h.textContent === (en ? 'Inbox' : '收件箱')) h.textContent = title;
         mo.disconnect();
       }
     });

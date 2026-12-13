@@ -1,6 +1,7 @@
 import { api, pgp, account, FOLDOY, DEMO, siteUrl } from '../shared/api.js';
 import { $, $$, esc, picker, icon, DOMAINS, FREE_DOMAIN, copy } from '../shared/ui.js';
 import { solve } from '../shared/pow.js';
+import { t as tr } from '../shared/i18n/core.js';
 
 const pathMode = () => (/\/signup\/?$/.test(location.pathname) ? 'signup' : 'login');
 if (location.hash === '#signup' || new URLSearchParams(location.search).has('signup'))
@@ -41,7 +42,7 @@ function planLine() {
   line.hidden = !on;
   if (!on) return;
   const card = $('#plan input[name="plan"]:checked').closest('.plan');
-  const price = planPaid() ? ` · ${$('.plan-price b', card).textContent} a month` : '';
+  const price = planPaid() ? ` · ${$('.plan-price b', card).textContent} ${tr('a month')}` : '';
   $('#planname').textContent =
     `${$('.plan-name', card).textContent}${price} · @${st.domain || domPicked()}`;
 }
@@ -97,7 +98,7 @@ $$('[data-show]').forEach(b => {
       at = i.selectionStart,
       to = i.selectionEnd;
     i.type = i.type === 'password' ? 'text' : 'password';
-    b.textContent = i.type === 'password' ? 'Show' : 'Hide';
+    b.textContent = i.type === 'password' ? tr('Show') : tr('Hide');
     b.setAttribute('aria-pressed', String(i.type === 'text'));
     if (had) {
       i.focus({ preventScroll: true });
@@ -127,8 +128,8 @@ function mode(m) {
   st.mode = m;
   const up = m === 'signup';
   document.body.dataset.mode = m;
-  document.title = up ? 'Sign up · foldoy' : 'Log in · foldoy';
-  $('#authh').textContent = up ? 'Create your account' : 'Log in to foldoy';
+  document.title = up ? tr('Sign up · foldoy') : tr('Log in · foldoy');
+  $('#authh').textContent = up ? tr('Create your account') : tr('Log in to foldoy');
   for (const a of document.querySelectorAll('.sh-end a[data-mode]'))
     a.hidden = a.dataset.mode === m;
   for (const d of document.querySelectorAll('details.sh-menu[open]')) d.open = false;
@@ -143,10 +144,10 @@ function mode(m) {
   if ($('#forgotl')) $('#forgotl').hidden = up;
   if ($('#holdnote')) $('#holdnote').hidden = !up;
   pw.autocomplete = up ? 'new-password' : 'current-password';
-  $('#go').textContent = up ? 'Create account' : 'Log in';
+  $('#go').textContent = up ? tr('Create account') : tr('Log in');
   $('#switch').innerHTML = up
-    ? 'Have an account? <a href="/login/" data-mode="login">Log in</a>'
-    : 'No account yet? <a href="/signup/" data-mode="signup">Sign up</a>';
+    ? `${tr('Have an account?')} <a href="/login/" data-mode="login">${tr('Log in')}</a>`
+    : `${tr('No account yet?')} <a href="/signup/" data-mode="signup">${tr('Sign up')}</a>`;
   if (!up && st.name && !$('#addr').value) $('#addr').value = `${st.name}@${st.domain}`;
   err.textContent = '';
 }
@@ -165,13 +166,15 @@ const pk = picker($('#picker'), {
   ...(DOMAINS.some(o => o.d === PRED && o.plan === 'Free') ? { domain: PRED } : {}),
   domains: DOMAINS.map(o => ({ ...o, off: !PAID && o.plan !== 'Free' })),
   note: PAID
-    ? '@veil.no mailboxes open with Polar, $7/mo or $84/yr.'
+    ? tr('@veil.no mailboxes open with Polar, $7/mo or $84/yr.')
     : n =>
-        `${DOMAINS.filter(o => o.plan !== 'Free')
-          .map(o => '@' + o.d)
-          .join(
-            ', ',
-          )} open with Polar, when paid plans open. Until then, take ${n || 'yourname'}@${FREE_DOMAIN}.`,
+        tr('{domains} open with Polar, when paid plans open. Until then, take {name}@{domain}.', {
+          domains: DOMAINS.filter(o => o.plan !== 'Free')
+            .map(o => '@' + o.d)
+            .join(', '),
+          name: n || tr('yourname'),
+          domain: FREE_DOMAIN,
+        }),
   onChange: v => {
     Object.assign(st, v);
     planLine();
@@ -203,7 +206,7 @@ async function check() {
   st.ok = r.ok;
   avail.className = 'say ' + (r.ok ? 'ok' : 'bad');
   avail.innerHTML = r.ok
-    ? `${icon('check', 'i ck')}<b>${esc(name)}@${esc(domain)}</b> is available.${domain === 'veil.no' ? ' Its mailbox opens with Polar.' : ''}`
+    ? `${icon('check', 'i ck')}<b>${esc(name)}@${esc(domain)}</b> ${tr('is available.')}${domain === 'veil.no' ? ` ${tr('Its mailbox opens with Polar.')}` : ''}`
     : esc(r.message);
   sugg.innerHTML = '';
   if (/taken/i.test(r.message)) {
@@ -239,7 +242,7 @@ pw.addEventListener('input', () => {
   pw.closest('.field').classList.remove('bad');
   rule.classList.remove('bad');
   rule.classList.toggle('ok', !account.passwordProblem(pw.value));
-  rule.lastChild.textContent = '12 characters or more';
+  rule.lastChild.textContent = tr('12 characters or more');
 });
 
 const human = $('#human'),
@@ -253,22 +256,22 @@ function humanState(state, text) {
 }
 function verify() {
   if (H.job) return H.job;
-  humanState('work', 'Verifying…');
+  humanState('work', tr('Verifying…'));
   H.job = api
     .pow()
     .then(c => solve(c.challenge, c.bits))
     .then(p => {
       H.pow = p;
       H.at = Date.now();
-      humanState('done', 'Verified');
+      humanState('done', tr('Verified'));
       return p;
     })
     .catch(() => {
       if (DEMO) {
-        humanState('done', 'Verified');
+        humanState('done', tr('Verified'));
         return null;
       }
-      humanState('bad', 'Couldn’t verify. Try again');
+      humanState('bad', tr('Couldn’t verify. Try again'));
       return null;
     })
     .finally(() => {
@@ -301,7 +304,7 @@ async function logIn(b, errEl, code) {
     password = pw.value;
   b.setAttribute('aria-busy', 'true');
   const was = b.textContent;
-  b.textContent = 'Logging in…';
+  b.textContent = tr('Logging in…');
   let ok = false;
   try {
     await account.login(login, password, code);
@@ -314,7 +317,7 @@ async function logIn(b, errEl, code) {
         $('#totp').select();
       } else location.hash = 'code-2fa';
     } else if (x.classic) {
-      errEl.innerHTML = `${esc(x.message)} <a href="/login/?classic=1">Open it</a>`;
+      errEl.innerHTML = `${esc(x.message)} <a href="/login/?classic=1">${tr('Open it')}</a>`;
     } else {
       errEl.textContent = x.message;
       if (!code) pw.select();
@@ -329,7 +332,7 @@ async function logIn(b, errEl, code) {
 async function signUp() {
   if (!st.name) {
     avail.className = 'say bad';
-    avail.textContent = 'Type the name you want.';
+    avail.textContent = tr('Type the name you want.');
     pk.focus();
     return;
   }
@@ -344,7 +347,7 @@ async function signUp() {
   if (why) {
     rule.classList.remove('ok');
     rule.classList.add('bad');
-    rule.lastChild.textContent = why.startsWith('Use 12') ? '12 characters or more' : why;
+    rule.lastChild.textContent = why.startsWith('Use 12') ? tr('12 characters or more') : why;
     pw.closest('.field').classList.add('bad');
     pw.focus();
     return;
@@ -354,21 +357,21 @@ async function signUp() {
   if (rec && (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(rec) || FOLDOY.test(rec))) {
     rs.className = 'say bad';
     rs.textContent = FOLDOY.test(rec)
-      ? 'Use an address outside foldoy.'
-      : 'Check the email address.';
+      ? tr('Use an address outside CipherMail.')
+      : tr('Check the email address.');
     $('#rec').focus();
     return;
   }
   if (!verified()) {
     human.dataset.state = 'bad';
-    human.querySelector('.ht').textContent = 'Verify you’re human';
-    err.textContent = 'Press Verify first.';
+    human.querySelector('.ht').textContent = tr('Verify you’re human');
+    err.textContent = tr('Press Verify first.');
     human.focus();
     return;
   }
   const b = $('#go');
   b.setAttribute('aria-busy', 'true');
-  b.textContent = 'Making your key…';
+  b.textContent = tr('Making your key…');
   let sent = false;
   try {
     const address = `${st.name}@${st.domain}`;
@@ -401,7 +404,7 @@ async function signUp() {
     if (sent && human.dataset.state === 'done') verify();
   } finally {
     b.removeAttribute('aria-busy');
-    b.textContent = 'Create account';
+    b.textContent = tr('Create account');
   }
 }
 form.addEventListener('submit', e => {
@@ -409,7 +412,7 @@ form.addEventListener('submit', e => {
   err.textContent = '';
   if (st.mode === 'signup') return signUp();
   if (!$('#addr').value.trim() || !pw.value) {
-    err.textContent = 'Type your address and password.';
+    err.textContent = tr('Type your address and password.');
     ($('#addr').value.trim() ? pw : $('#addr')).focus();
     return;
   }
@@ -426,16 +429,23 @@ function showCode(code, address) {
     pgp.download(
       new Blob(
         [
-          `foldoy recovery code\n${address}\nMade ${new Date().toISOString().slice(0, 10)}\n\n${code}\n\nYou need it if you forget your password: it sets a new one and keeps all your mail.\nKeep it somewhere safe, away from this device.\n`,
+          tr(
+            'CipherMail recovery code\n{address}\nMade {date}\n\n{code}\n\nYou need it if you forget your password: it sets a new one and keeps all your mail.\nKeep it somewhere safe, away from this device.\n',
+            {
+              address,
+              date: new Date().toISOString().slice(0, 10),
+              code,
+            },
+          ),
         ],
         { type: 'text/plain' },
       ),
-      'foldoy-recovery-code.txt',
+      'ciphermail-recovery-code.txt',
     );
     saved();
   };
   $('#rccopy').onclick = () => {
-    copy(code, 'Recovery code copied');
+    copy(code, tr('Recovery code copied'));
     saved();
   };
   $('#rcdone').onclick = () => {
@@ -455,12 +465,12 @@ on('#k1', 'submit', async e => {
   const login = loginOf($('#kaddr').value.trim()),
     code = $('#kcode').value;
   if (!login || !code.trim()) {
-    er.textContent = 'Type your address and your recovery code.';
+    er.textContent = tr('Type your address and your recovery code.');
     return;
   }
   const b = $('#k1 button[type=submit]');
   b.setAttribute('aria-busy', 'true');
-  b.textContent = 'Checking…';
+  b.textContent = tr('Checking…');
   try {
     K.only = (await account.recoverStart(login, code)).loginOnly;
     K.started = true;
@@ -473,7 +483,7 @@ on('#k1', 'submit', async e => {
     } else er.textContent = x.message;
   } finally {
     b.removeAttribute('aria-busy');
-    b.textContent = 'Continue';
+    b.textContent = tr('Continue');
   }
 });
 on('#k2', 'submit', async e => {
@@ -482,7 +492,7 @@ on('#k2', 'submit', async e => {
   er.textContent = '';
   const c = $('#ktotp').value.trim();
   if (!c) {
-    er.textContent = 'Type the code from your authenticator app.';
+    er.textContent = tr('Type the code from your authenticator app.');
     return;
   }
   try {
@@ -517,7 +527,7 @@ on('#k3', 'submit', async e => {
   }
   const b = $('#k3 button[type=submit]');
   b.setAttribute('aria-busy', 'true');
-  b.textContent = 'Saving…';
+  b.textContent = tr('Saving…');
   try {
     await account.recoverFinish($('#knpw').value);
     $('#knpw').value = '';
@@ -528,7 +538,7 @@ on('#k3', 'submit', async e => {
     $('#k3err').textContent = x.message;
   } finally {
     b.removeAttribute('aria-busy');
-    b.textContent = 'Save password';
+    b.textContent = tr('Save password');
   }
 });
 on('#krelog', 'click', e => {
@@ -541,13 +551,13 @@ let recMode = false;
 $('#userec').onclick = () => {
   recMode = !recMode;
   const i = $('#totp');
-  $('#tflabel').textContent = recMode ? 'Backup code' : 'Code from your authenticator app';
+  $('#tflabel').textContent = recMode ? tr('Backup code') : tr('Code from your authenticator app');
   i.maxLength = recMode ? 20 : 6;
   i.inputMode = recMode ? 'text' : 'numeric';
-  i.placeholder = recMode ? 'Like ABCD-EFGH' : '6 digits';
+  i.placeholder = recMode ? tr('Like ABCD-EFGH') : tr('6 digits');
   i.value = '';
   i.focus();
-  $('#userec').textContent = recMode ? 'Use the app code' : 'Use a backup code';
+  $('#userec').textContent = recMode ? tr('Use the app code') : tr('Use a backup code');
   $('#tferr').textContent = '';
 };
 $('#tf').addEventListener('submit', e => {
@@ -555,7 +565,7 @@ $('#tf').addEventListener('submit', e => {
   $('#tferr').textContent = '';
   const c = $('#totp').value.trim();
   if (!c) {
-    $('#tferr').textContent = recMode ? 'Type a recovery code.' : 'Type the 6-digit code.';
+    $('#tferr').textContent = recMode ? tr('Type a recovery code.') : tr('Type the 6-digit code.');
     return;
   }
   logIn($('#tfgo'), $('#tferr'), c);
@@ -565,10 +575,10 @@ $('#r1').addEventListener('submit', async e => {
   e.preventDefault();
   const v = $('#raddr').value.trim();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) {
-    $('#r1err').textContent = 'Type the recovery email you set.';
+    $('#r1err').textContent = tr('Type the recovery email you set.');
     return;
   }
-  let msg = 'If an account has this recovery email, a code is on its way to it.';
+  let msg = tr('If an account has this recovery email, a code is on its way to it.');
   try {
     msg = (await api.resetStart(v)).message || msg;
   } catch (x) {
@@ -582,7 +592,7 @@ $('#r1').addEventListener('submit', async e => {
 $('#resend').onclick = async () => {
   await api.resetStart(R.email).catch(() => {});
   $('#r2err').className = 'say ok';
-  $('#r2err').textContent = 'If it has one, a new code is on its way.';
+  $('#r2err').textContent = tr('If it has one, a new code is on its way.');
 };
 $('#r2').addEventListener('submit', async e => {
   e.preventDefault();
@@ -591,7 +601,7 @@ $('#r2').addEventListener('submit', async e => {
   er.textContent = '';
   const c = $('#rcode').value.replace(/\s/g, '');
   if (!/^\d{8}$/.test(c)) {
-    er.textContent = 'The code is 8 digits.';
+    er.textContent = tr('The code is 8 digits.');
     $('#rcode').select();
     return;
   }
@@ -631,7 +641,7 @@ $('#r3').addEventListener('submit', async e => {
   }
   const b = $('#r3 button[type=submit]');
   b.setAttribute('aria-busy', 'true');
-  b.textContent = 'Making your new key…';
+  b.textContent = tr('Making your new key…');
   try {
     await account.reset(
       R.email,
@@ -655,7 +665,7 @@ $('#r3').addEventListener('submit', async e => {
     } else $('#r3err').textContent = x.message;
   } finally {
     b.removeAttribute('aria-busy');
-    b.textContent = 'Save password';
+    b.textContent = tr('Save password');
   }
 });
 $('#relog').onclick = e => {
@@ -676,14 +686,20 @@ function route() {
   if (h === 'recover-2fa' && K.two) return show('k2');
   if (h === 'recover-new' && K.started) {
     $('#k3lead').textContent = K.only
-      ? 'privacy+ is on: this changes your password only. Your mail opens with your privacy+ key, as before.'
-      : 'All your mail stays readable.';
+      ? tr(
+          'privacy+ is on: this changes your password only. Your mail opens with your privacy+ key, as before.',
+        )
+      : tr('All your mail stays readable.');
     return show('k3');
   }
   if (h === 'recover-done') {
     $('#k4lead').textContent = K.only
-      ? "You're signed out everywhere. Log in with the new password, then unlock with your privacy+ key."
-      : "All your mail is still readable. You're signed out everywhere; log in with the new password.";
+      ? tr(
+          "You're signed out everywhere. Log in with the new password, then unlock with your privacy+ key.",
+        )
+      : tr(
+          "All your mail is still readable. You're signed out everywhere; log in with the new password.",
+        );
     return show('k4');
   }
   if (h === 'forgot' && EMAIL_RESET) return show('r1');

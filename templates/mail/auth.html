@@ -1,13 +1,14 @@
 {% load static %}<!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="foldoy-free-domain" content="{{ free_mail_domain }}">
 <meta name="foldoy-free-domains" content="{{ free_mail_domains|join:',' }}">
 <meta name="foldoy-closed-domains" content="{{ closed_mail_domains|join:',' }}">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>{% if mode == "signup" %}Sign up{% else %}Log in{% endif %} · foldoy</title>
+<title>{% if mode == "signup" %}注册{% else %}登录{% endif %} · CipherMail</title>
 <meta name="theme-color" content="#101010">
+<script src="{% static 'mail/shared/i18n/boot.js' %}"></script>
 {% include "mail/_app_head.html" %}
 <link rel="icon" href="{% static 'mail/shared/favicon.svg' %}" type="image/svg+xml">
 <link rel="preload" href="{% static 'mail/shared/fonts/Geist-var.woff2' %}" as="font" type="font/woff2" crossorigin>
@@ -27,180 +28,185 @@
 {% if site_alert %}<div class="sitealert" role="status"><b>{{ site_alert.title }}</b>{% if site_alert.text %} {{ site_alert.text }}{% endif %}</div>{% endif %}
 <main class="split">
   <div class="form-col">
+    <div class="locale-switch" role="group" aria-label="Language">
+      <button type="button" data-ciphermail-locale="zh-CN">中文</button>
+      <button type="button" data-ciphermail-locale="en">English</button>
+    </div>
     {% if nojs_on %}<noscript>{% if mode == "signup" %}{% include "nojs/_signup_form.html" %}{% else %}{% include "nojs/_login_form.html" %}{% endif %}</noscript>
     {% else %}<noscript><div class="nojs-card">
-      <h1>Turn on JavaScript to use foldoy mail</h1>
-      <p>Your password is turned into your key here in your browser and never sent to us, and that takes JavaScript.</p>
-      <p>In Tor Browser, set the security level to Standard.</p>
+      <h1><span data-i18n="Turn on JavaScript to use foldoy mail">打开JavaScript以使用CipherMail邮件</span></h1>
+      <p><span data-i18n="Your password is turned into your key here in your browser and never sent to us, and that takes JavaScript.">您的密码会在浏览器中变成您的密钥，并且永远不会发送给我们，这需要 JavaScript。</span></p>
+      <p><span data-i18n="In Tor Browser, set the security level to Standard.">在 Tor 浏览器中，将安全级别设置为标准。</span></p>
     </div></noscript>{% endif %}
     {% if plan_step %}
     <form class="step plans" id="plan" novalidate hidden>
-      <h1 class="hl" tabindex="-1">Choose your plan</h1>
-      <div class="plan-set" role="radiogroup" aria-label="Plan">
-        {% for c in plan_cards %}<label class="plan"><input type="radio" name="plan" value="{{ c.id }}"{% if c.id == "plus" %} checked{% endif %}><span class="plan-top"><span class="plan-name">{{ c.name }}</span><span class="plan-dot" aria-hidden="true"></span></span><span class="plan-price"><b>{{ c.price }}</b>{% if c.paid %}<span>a month</span>{% endif %}</span><ul class="plan-facts">{% for f in c.facts %}<li><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg><span>{{ f }}</span></li>{% endfor %}</ul>{% if c.fine %}<span class="plan-fine">{{ c.fine }}</span>{% endif %}</label>
+      <h1 class="hl" tabindex="-1"><span data-i18n="Choose your plan">选择您的计划</span></h1>
+      <div class="plan-set" role="radiogroup" aria-label="套餐" data-i18n-attr="aria-label:Plan">
+        {% for c in plan_cards %}<label class="plan"><input type="radio" name="plan" value="{{ c.id }}"{% if c.id == "plus" %} checked{% endif %}><span class="plan-top"><span class="plan-name">{{ c.name }}</span><span class="plan-dot" aria-hidden="true"></span></span><span class="plan-price"><b>{{ c.price }}</b>{% if c.paid %}<span><span data-i18n="a month">一个月</span></span>{% endif %}</span><ul class="plan-facts">{% for f in c.facts %}<li><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg><span>{{ f }}</span></li>{% endfor %}</ul>{% if c.fine %}<span class="plan-fine">{{ c.fine }}</span>{% endif %}</label>
         {% endfor %}
       </div>
-      <p class="plan-note" id="plannote">Paid plans start when you add funds: {{ plan_pay }}, ${{ plan_min }} or more.</p>
-      <div class="acts"><button class="pill light" type="submit">Continue</button></div>
-      <p class="switch">Have an account? <a href="{% url 'login' %}" data-mode="login">Log in</a></p>
+      <p class="plan-note" id="plannote"><span data-i18n="Paid plans start when you add funds:">付费套餐在充值后生效：</span> {{ plan_pay }}，${{ plan_min }} <span data-i18n="or more">起。</span></p>
+      <div class="acts"><button class="pill light" type="submit"><span data-i18n="Continue">继续</span></button></div>
+      <p class="switch"><span data-i18n="Have an account?">有账户吗？</span> <a href="{% url 'login' %}" data-mode="login"><span data-i18n="Log in">登录</span></a></p>
     </form>
 
     <form class="step plans" id="dom" novalidate hidden>
-      <h1 class="hl" tabindex="-1">Choose your domain</h1>
+      <h1 class="hl" tabindex="-1"><span data-i18n="Choose your domain">选择您的域名</span></h1>
       <div class="plan-set dom-set" role="radiogroup" aria-label="Domain">
         {% for d in plan_domains %}<label class="plan"{% if d.plan %} data-plan="{{ d.plan }}"{% endif %}><input type="radio" name="dom" value="{{ d.domain }}"{% if forloop.first %} checked{% endif %}><span class="plan-top"><span class="plan-name">@{{ d.domain }}</span><span class="plan-dot" aria-hidden="true"></span></span><span class="dom-who">{{ d.who }}</span></label>
         {% endfor %}
       </div>
-      <div class="acts"><button class="pill line" type="button" id="domback">Back</button><button class="pill light" type="submit">Continue</button></div>
+      <div class="acts"><button class="pill line" type="button" id="domback"><span data-i18n="Back">返回</span></button><button class="pill light" type="submit"><span data-i18n="Continue">继续</span></button></div>
     </form>
     {% endif %}
 
     <form class="step" id="auth" novalidate>
-      <h1 class="hl" tabindex="-1" id="authh">{% if mode == "signup" %}Create your account{% else %}Log in to foldoy{% endif %}</h1>
-      {% if plan_step %}<p class="planline" id="planline" hidden><span id="planname"></span><button type="button" id="planchange">Change</button></p>{% endif %}
+      <h1 class="hl" tabindex="-1" id="authh">{% if mode == "signup" %}创建你的账户{% else %}登录到 CipherMail{% endif %}</h1>
+      {% if plan_step %}<p class="planline" id="planline" hidden><span id="planname"></span><button type="button" id="planchange"><span data-i18n="Change">更改</span></button></p>{% endif %}
       <div class="fields">
-        <label class="label" for="addr" id="addrl">Address</label>
+        <label class="label" for="addr" id="addrl"><span data-i18n="Address">地址</span></label>
         <div class="field" id="addrf"{% if mode == "signup" %} hidden{% endif %}><input id="addr" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="you@foldoy.com"></div>
-        <div id="picker" class="pre"{% if mode != "signup" %} hidden{% endif %}><div class="field pick-field"><input aria-label="Name" placeholder="yourname" size="8" disabled><button class="dom" type="button" tabindex="-1"><span class="dv">@foldoy.com</span><span class="chev"><svg viewBox="0 0 14 14"><path d="M3 5.5L7 9.5l4-4"/></svg></span></button></div></div>
+        <div id="picker" class="pre"{% if mode != "signup" %} hidden{% endif %}><div class="field pick-field"><input aria-label="名称" placeholder="yourname" size="8" disabled data-i18n-attr="aria-label:Name"><button class="dom" type="button" tabindex="-1"><span class="dv">@foldoy.com</span><span class="chev"><svg viewBox="0 0 14 14"><path d="M3 5.5L7 9.5l4-4"/></svg></span></button></div></div>
         <p class="say" id="avail" aria-live="polite"{% if mode != "signup" %} hidden{% endif %}></p>
         <div class="sugg" id="sugg"{% if mode != "signup" %} hidden{% endif %}></div>
-        <label class="label is-f5c1b348" for="pw">Password</label>
-        <div class="field"><input id="pw" type="password" autocomplete="{% if mode == "signup" %}new-password{% else %}current-password{% endif %}"><button class="end" type="button" data-show="pw">Show</button></div>
-        <p class="rule" id="pwrule"{% if mode != "signup" %} hidden{% endif %}><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg><span>12 characters or more</span></p>
+        <label class="label is-f5c1b348" for="pw"><span data-i18n="Password">密码</span></label>
+        <div class="field"><input id="pw" type="password" autocomplete="{% if mode == "signup" %}new-password{% else %}current-password{% endif %}"><button class="end" type="button" data-show="pw"><span data-i18n="Show">显示</span></button></div>
+        <p class="rule" id="pwrule"{% if mode != "signup" %} hidden{% endif %}><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg><span><span data-i18n="12 characters or more">至少 12 个字符</span></span></p>
         <div id="recwrap"{% if mode != "signup" %} hidden{% endif %}>
-          <label class="label is-f5c1b348" for="rec">Recovery email <span>optional</span></label>
-          <div class="field"><input id="rec" type="email" autocomplete="email" inputmode="email" placeholder="An address outside foldoy"></div>
+          <label class="label is-f5c1b348" for="rec"><span data-i18n="Recovery email">恢复邮箱</span> <span data-i18n="optional">可选</span></label>
+          <div class="field"><input id="rec" type="email" autocomplete="email" inputmode="email" placeholder="CipherMail 之外的地址" data-i18n-attr="placeholder:An address outside foldoy"></div>
           <p class="say" id="recsay" aria-live="polite"></p>
         </div>
-        <button class="human" type="button" id="human" aria-live="polite"{% if mode != "signup" %} hidden{% endif %}><span class="box" aria-hidden="true"><svg class="i" viewBox="0 0 20 20"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg></span><span class="ht">Verify you're human</span><span class="hw">Proof of work</span></button>
+        <button class="human" type="button" id="human" aria-live="polite"{% if mode != "signup" %} hidden{% endif %}><span class="box" aria-hidden="true"><svg class="i" viewBox="0 0 20 20"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg></span><span class="ht"><span data-i18n="Verify you're human">验证你是人类</span></span><span class="hw"><span data-i18n="Proof of work">工作证明</span></span></button>
         <p class="say bad" id="err" aria-live="assertive"></p>
       </div>
-      {% if invited_share %}<p class="termsline" id="invitenote"{% if mode != "signup" %} hidden{% endif %}>You are signing up through an invite link. The person who invited you gets {{ invited_share }}% of what you pay for a plan in your first year, and sees those amounts. They never see your mail.</p>{% endif %}
-      {% if hold_note %}<p class="termsline" id="holdnote"{% if mode != "signup" %} hidden{% endif %}>Over a VPN or Tor, a new account stays locked until you add funds or we approve it, which you can ask for right away. Spammers use VPNs and Tor, and spam harms our domains' reputation.</p>{% endif %}
-      <p class="termsline" id="terms"{% if mode != "signup" %} hidden{% endif %}>By creating an account you accept the <a href="/terms/">terms</a> and <a href="/privacy/">privacy policy</a>.</p>
-      <div class="acts"><button class="pill light" type="submit" id="go">{% if mode == "signup" %}Create account{% else %}Log in{% endif %}</button></div>
-      <div class="links" id="forgotl"{% if mode == "signup" %} hidden{% endif %}><a href="#recover">Forgot password?</a></div>
-      <p class="switch" id="switch">{% if mode == "signup" %}Have an account? <a href="{% url 'login' %}" data-mode="login">Log in</a>{% else %}No account yet? <a href="{% url 'signup' %}" data-mode="signup">Sign up</a>{% endif %}</p>
+      {% if invited_share %}<p class="termsline" id="invitenote"{% if mode != "signup" %} hidden{% endif %}><span data-i18n="You are signing up through an invite link.">你正在通过邀请链接注册。</span> <span data-i18n="The person who invited you gets {share}% of what you pay for a plan in your first year, and sees those amounts." data-i18n-vars='{"share":"{{ invited_share }}"}'>邀请你的人会获得你第一年套餐费用的 {{ invited_share }}%，并能看到这些金额。</span> <span data-i18n="They never see your mail.">他们永远看不到你的邮件。</span></p>{% endif %}
+      {% if hold_note %}<p class="termsline" id="holdnote"{% if mode != "signup" %} hidden{% endif %}><span data-i18n="Over a VPN or Tor, a new account stays locked until you add funds or we approve it, which you can ask for right away.">通过 VPN 或 Tor 注册的新账户会暂时锁定，直到你充值或我们审核通过；你可以立即申请审核。</span> <span data-i18n="Spammers use VPNs and Tor, and spam harms our domains' reputation.">垃圾邮件发送者也会使用 VPN 和 Tor，而垃圾邮件会损害我们域名的信誉。</span></p>{% endif %}
+      <p class="termsline" id="terms"{% if mode != "signup" %} hidden{% endif %}><span data-i18n="By creating an account you accept the">创建账户即表示你接受</span> <a href="/terms/"><span data-i18n="terms">服务条款</span></a> <span data-i18n="and">和</span> <a href="/privacy/"><span data-i18n="privacy policy">隐私政策</span></a>。</p>
+      <div class="acts"><button class="pill light" type="submit" id="go">{% if mode == "signup" %}创建账户{% else %}登录{% endif %}</button></div>
+      <div class="links" id="forgotl"{% if mode == "signup" %} hidden{% endif %}><a href="#recover"><span data-i18n="Forgot password?">忘记密码？</span></a></div>
+      <p class="switch" id="switch">{% if mode == "signup" %}已有账户？ <a href="{% url 'login' %}" data-mode="login"><span data-i18n="Log in">登录</span></a>{% else %}还没有账户？ <a href="{% url 'signup' %}" data-mode="signup"><span data-i18n="Sign up">注册</span></a>{% endif %}</p>
     </form>
 
     <form class="step" id="tf" novalidate hidden>
-      <h1 class="hl" tabindex="-1">Two-factor code</h1>
+      <h1 class="hl" tabindex="-1"><span data-i18n="Two-factor code">双重验证码</span></h1>
       <div class="fields">
-        <label class="label" for="totp" id="tflabel">Code from your authenticator app</label>
-        <div class="field"><input id="totp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 digits"></div>
+        <label class="label" for="totp" id="tflabel"><span data-i18n="Code from your authenticator app">身份验证器中的验证码</span></label>
+        <div class="field"><input id="totp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 位数字" data-i18n-attr="placeholder:6 digits"></div>
         <p class="say bad" id="tferr" aria-live="assertive"></p>
       </div>
-      <div class="acts"><a class="pill line" href="#">Back</a><button class="pill light" type="submit" id="tfgo">Log in</button></div>
-      <div class="links"><button type="button" id="userec">Use a backup code</button></div>
+      <div class="acts"><a class="pill line" href="#"><span data-i18n="Back">返回</span></a><button class="pill light" type="submit" id="tfgo"><span data-i18n="Log in">登录</span></button></div>
+      <div class="links"><button type="button" id="userec"><span data-i18n="Use a backup code">使用备份码</span></button></div>
     </form>
 
     <form class="step" id="r1" novalidate hidden>
-      <h1 class="hl" tabindex="-1">Reset your password</h1>
-      <p class="lead">A reset by email makes a new key. Older mail opens again when you find your code.</p>
-      <p class="lead"><a class="inl" href="#recover-code">Have your recovery code? Use it instead</a>, and keep all your mail.</p>
+      <h1 class="hl" tabindex="-1"><span data-i18n="Reset your password">重置您的密码</span></h1>
+      <p class="lead"><span data-i18n="A reset by email makes a new key. Older mail opens again when you find your code.">通过电子邮件重置会生成新密钥。当您找到代码时，旧邮件会再次打开。</span></p>
+      <p class="lead"><a class="inl" href="#recover-code"><span data-i18n="Have your recovery code? Use it instead">有恢复码？请直接使用恢复码</span></a><span data-i18n=", and keep all your mail.">，即可保留所有邮件。</span></p>
       <div class="fields">
-        <label class="label" for="raddr">Your recovery email</label>
-        <div class="field"><input id="raddr" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="The address outside foldoy you set"></div>
+        <label class="label" for="raddr"><span data-i18n="Your recovery email">您的辅助邮箱</span></label>
+        <div class="field"><input id="raddr" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="您设置的CipherMail外的地址" data-i18n-attr="placeholder:The address outside foldoy you set"></div>
         <p class="say bad" id="r1err" aria-live="assertive"></p>
       </div>
-      <div class="acts"><a class="pill line" href="#">Back</a><button class="pill light" type="submit">Send code</button></div>
+      <div class="acts"><a class="pill line" href="#"><span data-i18n="Back">返回</span></a><button class="pill light" type="submit"><span data-i18n="Send code">发送代码</span></button></div>
     </form>
 
     <form class="step" id="r2" novalidate hidden>
-      <h1 class="hl" tabindex="-1">Check your recovery email</h1>
+      <h1 class="hl" tabindex="-1"><span data-i18n="Check your recovery email">检查您的辅助邮箱</span></h1>
       <p class="lead" id="r2msg"></p>
       <div class="fields">
-        <label class="label" for="rcode">Code</label>
-        <div class="field"><input id="rcode" inputmode="numeric" autocomplete="one-time-code" maxlength="9" placeholder="8 digits"></div>
+        <label class="label" for="rcode"><span data-i18n="Code">验证码</span></label>
+        <div class="field"><input id="rcode" inputmode="numeric" autocomplete="one-time-code" maxlength="9" placeholder="8 位数字" data-i18n-attr="placeholder:8 digits"></div>
         <p class="say bad" id="r2err" aria-live="assertive"></p>
       </div>
-      <div class="acts"><a class="pill line" href="#forgot">Back</a><button class="pill light" type="submit">Continue</button></div>
-      <div class="links"><button type="button" id="resend">Send a new code</button></div>
+      <div class="acts"><a class="pill line" href="#forgot"><span data-i18n="Back">返回</span></a><button class="pill light" type="submit"><span data-i18n="Continue">继续</span></button></div>
+      <div class="links"><button type="button" id="resend"><span data-i18n="Send a new code">发送新代码</span></button></div>
     </form>
 
     <form class="step" id="r3" novalidate hidden>
-      <h1 class="hl" tabindex="-1">Set a new password</h1>
-      <p class="lead">This makes a new key. Older mail opens again when you enter your recovery code in Settings.</p>
+      <h1 class="hl" tabindex="-1"><span data-i18n="Set a new password">设置新密码</span></h1>
+      <p class="lead"><span data-i18n="This makes a new key. Older mail opens again when you enter your recovery code in Settings.">这将生成一个新密钥。当您在“设置”中输入恢复码时，旧邮件会再次打开。</span></p>
       <div class="fields">
-        <label class="label" for="npw">New password</label>
-        <div class="field"><input id="npw" type="password" autocomplete="new-password"><button class="end" type="button" data-show="npw">Show</button></div>
-        <p class="rule" id="nrule"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>12 characters or more</p>
+        <label class="label" for="npw"><span data-i18n="New password">新密码</span></label>
+        <div class="field"><input id="npw" type="password" autocomplete="new-password"><button class="end" type="button" data-show="npw"><span data-i18n="Show">显示</span></button></div>
+        <p class="rule" id="nrule"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg><span data-i18n="12 characters or more">至少 12 个字符</span></p>
         <div id="r3tf" hidden>
-          <label class="label is-f5c1b348" for="r3code">Two-factor code</label>
-          <div class="field"><input id="r3code" autocomplete="one-time-code" maxlength="20" placeholder="From your app, or a recovery code"></div>
+          <label class="label is-f5c1b348" for="r3code"><span data-i18n="Two-factor code">双重验证码</span></label>
+          <div class="field"><input id="r3code" autocomplete="one-time-code" maxlength="20" placeholder="从您的应用程序或恢复码" data-i18n-attr="placeholder:From your app, or a recovery code"></div>
         </div>
         <p class="say bad" id="r3err" aria-live="assertive"></p>
       </div>
-      <div class="acts"><button class="pill light" type="submit">Save password</button></div>
+      <div class="acts"><button class="pill light" type="submit"><span data-i18n="Save password">保存密码</span></button></div>
     </form>
 
     <section class="step" id="r4" hidden>
-      <h1 class="hl" tabindex="-1">Password changed</h1>
-      <p class="lead">You're signed out everywhere. Older mail opens again when you enter your recovery code in Settings.</p>
-      <div class="acts"><a class="pill light" href="#" id="relog">Log in</a></div>
+      <h1 class="hl" tabindex="-1"><span data-i18n="Password changed">密码已修改</span></h1>
+      <p class="lead"><span data-i18n="You're signed out everywhere. Older mail opens again when you enter your recovery code in Settings.">您到处都已退出。当您在“设置”中输入恢复码时，旧邮件会再次打开。</span></p>
+      <div class="acts"><a class="pill light" href="#" id="relog"><span data-i18n="Log in">登录</span></a></div>
     </section>
 
     <section class="step" id="rc" hidden>
-      <h1 class="hl" tabindex="-1">Your recovery code</h1>
-      <p class="lead">You need it if you forget your password: it sets a new one and keeps all your mail. We can't show it again.</p>
-      <p class="rcode" id="rcv" aria-label="Your recovery code"></p>
-      <div class="acts duo"><button class="pill line" type="button" id="rcsave">Save as a file</button><button class="pill line" type="button" id="rccopy">Copy</button></div>
-      <div class="acts"><button class="pill light" type="button" id="rcdone" disabled>I've saved it</button></div>
-      <p class="say" id="rcsay">Save it or copy it first.</p>
+      <h1 class="hl" tabindex="-1"><span data-i18n="Your recovery code">你的恢复码</span></h1>
+      <p class="lead"><span data-i18n="You need it if you forget your password: it sets a new one and keeps all your mail. We can't show it again.">如果您忘记了密码，您就需要它：它会设置一个新密码并保留您的所有邮件。我们无法再次展示它。</span></p>
+      <p class="rcode" id="rcv" aria-label="你的恢复码" data-i18n-attr="aria-label:Your recovery code"></p>
+      <div class="acts duo"><button class="pill line" type="button" id="rcsave"><span data-i18n="Save as a file">另存为文件</span></button><button class="pill line" type="button" id="rccopy"><span data-i18n="Copy">复制</span></button></div>
+      <div class="acts"><button class="pill light" type="button" id="rcdone" disabled><span data-i18n="I've saved it">我已经保存了</span></button></div>
+      <p class="say" id="rcsay"><span data-i18n="Save it or copy it first.">保存或先复制。</span></p>
     </section>
 
     <section class="step" id="rq" hidden>
-      <h1 class="hl" tabindex="-1">Reset your password</h1>
+      <h1 class="hl" tabindex="-1"><span data-i18n="Reset your password">重置您的密码</span></h1>
       <div class="choice">
-        <a class="pill light" href="#recover-code" id="bycode">Reset with your recovery code</a>
-        <a class="pill line" href="#forgot" id="byemail">No code? Reset with your recovery email</a>
+        <a class="pill light" href="#recover-code" id="bycode"><span data-i18n="Reset with your recovery code">使用您的恢复码重置</span></a>
+        <a class="pill line" href="#forgot" id="byemail"><span data-i18n="No code? Reset with your recovery email">没有恢复码？使用恢复邮箱重置</span></a>
       </div>
-      <p class="lead" id="byemailnote">A reset by email makes a new key. Older mail opens again when you find your code.</p>
-      <div class="links"><a href="#">Back to log in</a></div>
+      <p class="lead" id="byemailnote"><span data-i18n="A reset by email makes a new key. Older mail opens again when you find your code.">通过电子邮件重置会生成新密钥。当您找到代码时，旧邮件会再次打开。</span></p>
+      <div class="links"><a href="#"><span data-i18n="Back to log in">返回登录</span></a></div>
     </section>
 
     <form class="step" id="k1" novalidate hidden>
-      <h1 class="hl" tabindex="-1">Reset with your recovery code</h1>
-      <p class="lead">While privacy+ is on, the code changes your password only; your mail opens with your privacy+ key.</p>
+      <h1 class="hl" tabindex="-1"><span data-i18n="Reset with your recovery code">使用您的恢复码重置</span></h1>
+      <p class="lead"><span data-i18n="While privacy+ is on, the code changes your password only; your mail opens with your privacy+ key.">开启 privacy+ 时，恢复码只会修改你的密码；邮件仍需使用 privacy+ 密钥打开。</span></p>
       <div class="fields">
-        <label class="label" for="kaddr">Address</label>
+        <label class="label" for="kaddr"><span data-i18n="Address">地址</span></label>
         <div class="field"><input id="kaddr" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="you@foldoy.com"></div>
-        <label class="label is-gap" for="kcode">Recovery code</label>
-        <div class="field"><input id="kcode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="8 groups of 4"></div>
+        <label class="label is-gap" for="kcode"><span data-i18n="Recovery code">恢复码</span></label>
+        <div class="field"><input id="kcode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="8 组，每组 4 个字符" data-i18n-attr="placeholder:8 groups of 4"></div>
         <p class="say bad" id="k1err" aria-live="assertive"></p>
       </div>
-      <div class="acts"><a class="pill line" href="#recover">Back</a><button class="pill light" type="submit">Continue</button></div>
+      <div class="acts"><a class="pill line" href="#recover"><span data-i18n="Back">返回</span></a><button class="pill light" type="submit"><span data-i18n="Continue">继续</span></button></div>
     </form>
     <form class="step" id="k2" novalidate hidden>
-      <h1 class="hl" tabindex="-1">Two-factor code</h1>
+      <h1 class="hl" tabindex="-1"><span data-i18n="Two-factor code">双重验证码</span></h1>
       <div class="fields">
-        <label class="label" for="ktotp">Code from your authenticator app, or a backup code</label>
-        <div class="field"><input id="ktotp" autocomplete="one-time-code" maxlength="20" placeholder="6 digits"></div>
+        <label class="label" for="ktotp"><span data-i18n="Code from your authenticator app, or a backup code">身份验证器中的验证码，或备份码</span></label>
+        <div class="field"><input id="ktotp" autocomplete="one-time-code" maxlength="20" placeholder="6 位数字" data-i18n-attr="placeholder:6 digits"></div>
         <p class="say bad" id="k2err" aria-live="assertive"></p>
       </div>
-      <div class="acts"><a class="pill line" href="#recover-code">Back</a><button class="pill light" type="submit">Continue</button></div>
+      <div class="acts"><a class="pill line" href="#recover-code"><span data-i18n="Back">返回</span></a><button class="pill light" type="submit"><span data-i18n="Continue">继续</span></button></div>
     </form>
     <form class="step" id="k3" novalidate hidden>
-      <h1 class="hl" tabindex="-1">Set a new password</h1>
-      <p class="lead" id="k3lead">All your mail stays readable.</p>
+      <h1 class="hl" tabindex="-1"><span data-i18n="Set a new password">设置新密码</span></h1>
+      <p class="lead" id="k3lead"><span data-i18n="All your mail stays readable.">您的所有邮件都保持可读。</span></p>
       <div class="fields">
-        <label class="label" for="knpw">New password</label>
-        <div class="field"><input id="knpw" type="password" autocomplete="new-password"><button class="end" type="button" data-show="knpw">Show</button></div>
-        <p class="rule" id="krule"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg><span>12 characters or more</span></p>
+        <label class="label" for="knpw"><span data-i18n="New password">新密码</span></label>
+        <div class="field"><input id="knpw" type="password" autocomplete="new-password"><button class="end" type="button" data-show="knpw"><span data-i18n="Show">显示</span></button></div>
+        <p class="rule" id="krule"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg><span><span data-i18n="12 characters or more">至少 12 个字符</span></span></p>
         <p class="say bad" id="k3err" aria-live="assertive"></p>
       </div>
-      <div class="acts"><button class="pill light" type="submit">Save password</button></div>
+      <div class="acts"><button class="pill light" type="submit"><span data-i18n="Save password">保存密码</span></button></div>
     </form>
     <section class="step" id="k4" hidden>
-      <h1 class="hl" tabindex="-1">Password changed</h1>
-      <p class="lead" id="k4lead">All your mail is still readable. You're signed out everywhere; log in with the new password.</p>
-      <div class="acts"><a class="pill light" href="#" id="krelog">Log in</a></div>
+      <h1 class="hl" tabindex="-1"><span data-i18n="Password changed">密码已修改</span></h1>
+      <p class="lead" id="k4lead"><span data-i18n="All your mail is still readable. You're signed out everywhere; log in with the new password.">所有邮件仍可阅读。你已在所有设备上退出登录，请使用新密码重新登录。</span></p>
+      <div class="acts"><a class="pill light" href="#" id="krelog"><span data-i18n="Log in">登录</span></a></div>
     </section>
 
   </div>
 </main>
 </div>
 
+<script type="module" src="{% static 'mail/shared/i18n/core.js' %}"></script>
 <script type="module" src="{% static 'mail/signup/auth.js' %}"></script>
 </body>
 </html>

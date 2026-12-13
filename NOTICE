@@ -1,0 +1,10 @@
+CipherMail (密邮) is a modified, unofficial Chinese community version of Foldoy Mail.
+
+Upstream: https://github.com/FoldoyMail/foldoy-mail
+Baseline commit: 6e43b7afcca427959909ce10ef72cae2bd663e2e
+Modification date: 2026-12-13
+Modifications: Simplified Chinese localization, English/Chinese language switching, CipherMail product naming, internationalization infrastructure and validation tooling.
+
+The modified work is licensed under the GNU Affero General Public License, version 3 (AGPL-3.0). See LICENSE.
+
+CipherMail is not affiliated with, endorsed by, or operated by Foldoy. The AGPL does not grant rights to Foldoy trademarks, logos, or domains.
