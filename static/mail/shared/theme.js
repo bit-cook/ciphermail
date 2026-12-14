@@ -3,9 +3,11 @@
 
   function read() {
     try {
-      return localStorage.getItem(key) || 'dark';
+      return localStorage.getItem(key + '-explicit') === '1'
+        ? localStorage.getItem(key) || 'light'
+        : 'light';
     } catch (_) {
-      return 'dark';
+      return 'light';
     }
   }
 
@@ -17,6 +19,7 @@
     if (meta) meta.setAttribute('content', dark ? '#000000' : '#ffffff');
     try {
       localStorage.setItem(key, dark ? 'dark' : 'light');
+      localStorage.setItem(key + '-explicit', '1');
     } catch (_) {}
   }
 

@@ -16,7 +16,7 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"
     />
     <title data-i18n="Inbox · foldoy">收件箱 · CipherMail</title>
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#ffffff" />
     {% include "mail/_app_head.html" %}
     <link rel="icon" href="{% static 'mail/shared/favicon.svg' %}" type="image/svg+xml" />
     <link
@@ -168,6 +168,7 @@
             </svg></button
           ><span class="pickall" aria-hidden="true"></span>
           <h1><span data-i18n="Inbox">收件箱</span></h1>
+          <div class="mobile-prefs">{% include "mail/_prefs.html" %}</div>
         </div>
         <div class="field search sk" aria-hidden="true"></div>
         <div class="rows sk-rows" aria-hidden="true">

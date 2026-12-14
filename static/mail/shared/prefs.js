@@ -13,7 +13,7 @@
     var currentLocale = locale();
     var currentTheme = theme();
     document.querySelectorAll('[data-ciphermail-prefs] .pref-label').forEach(function (label) {
-      label.textContent = currentLocale === 'en' ? 'EN' : '中文';
+      label.textContent = currentLocale === 'en' ? 'Language' : '语言';
     });
     document.querySelectorAll('[data-ciphermail-locale]').forEach(function (button) {
       button.setAttribute(

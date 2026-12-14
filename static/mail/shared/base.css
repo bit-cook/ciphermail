@@ -790,3 +790,28 @@ textarea::placeholder {
 .form-col > .prefs {
   margin-bottom: 18px;
 }
+.mobile-prefs {
+  display: none;
+  margin-left: auto;
+}
+@media (max-width: 1240px) {
+  .acct > .demo-mark {
+    display: none;
+  }
+  .acct > .prefs .pref-label,
+  .acct > .prefs .pref-chev {
+    display: none;
+  }
+  .acct > .prefs .prefs-btn {
+    width: 34px;
+    padding: 0;
+  }
+}
+@media (max-width: 1023px) and (hover: none) {
+  .mobile-prefs {
+    display: block;
+  }
+  .acct > .prefs {
+    display: none;
+  }
+}

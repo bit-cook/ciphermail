@@ -23,6 +23,7 @@
 ## 语言与国际化
 
 - 默认语言：`zh-CN`
+- 默认主题：亮色（可切换暗色）
 - 可选语言：`zh-CN`、`en`
 - 切换方式：页面语言按钮，或 URL 参数 `?lang=en` / `?lang=zh-CN`
 - 持久化：`localStorage["ciphermail-locale"]`

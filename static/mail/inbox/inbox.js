@@ -136,7 +136,7 @@ const PLAN = { free: 'Free', plus: 'CipherMail+', polar: 'Polar', early: 'Early 
 const prefsHtml = () => `<div class="prefs">
   <button class="prefs-btn" type="button" data-ciphermail-prefs aria-haspopup="dialog" aria-expanded="false" aria-label="${tr('Language and appearance')}">
     <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3c2 2 3 4.4 3 7s-1 5-3 7c-2-2-3-4.4-3-7s1-5 3-7Z"/></svg>
-    <span class="pref-label">${getLocale() === 'en' ? 'EN' : '中文'}</span>
+    <span class="pref-label">${tr('Language')}</span>
     <svg class="i pref-chev" viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4"/></svg>
   </button>
   <div class="prefs-pop" role="dialog" aria-label="${tr('Language and appearance')}" hidden>
@@ -595,7 +595,7 @@ const settle = () =>
   );
 
 function paintTheme(t) {
-  if (!THEMES.some(([k]) => k === t)) t = 'dark';
+  if (!THEMES.some(([k]) => k === t)) t = 'light';
 
   const on =
     t === 'system' ? (lightQ.matches ? 'light' : 'dark') : t === 'light' ? 'light' : 'dark';
@@ -613,7 +613,10 @@ function paintTheme(t) {
 
   document.documentElement.dataset.themePick = t;
 
+  if (S.me) S.me.theme = t;
+
   remember('ciphermail-theme', t);
+  remember('ciphermail-theme-explicit', '1');
 
   document
 
@@ -635,7 +638,9 @@ addEventListener('ciphermail-theme-change', e => paintTheme(e.detail.theme));
 
 paintAccent(recall('foldoy-accent'));
 
-paintTheme(recall('ciphermail-theme') || recall('foldoy-theme'));
+paintTheme(
+  recall('ciphermail-theme-explicit') === '1' ? recall('ciphermail-theme') || 'light' : 'light',
+);
 
 document.documentElement.dataset.look = 'b';
 
@@ -727,7 +732,9 @@ async function boot() {
 
   paintAccent(S.me.accent);
 
-  paintTheme(recall('ciphermail-theme') || recall('foldoy-theme') || S.me.theme);
+  paintTheme(
+    recall('ciphermail-theme-explicit') === '1' ? recall('ciphermail-theme') || 'light' : 'light',
+  );
 
   if (!S.me.e2e && (S.me.mailbox === 'none' || S.me.waiting_for === 'key' || !S.me.address))
     return claimPane();
@@ -1664,6 +1671,8 @@ function renderRail() {
 
     <div class="acct">
 
+    ${prefsHtml()}
+
     ${S.me.plan === 'free' ? `<a class="pill light sm gopro" href="${goUrl()}">${tr('Go premium')}</a>` : ''}
 
     <button class="me-a" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="memenu" title="${esc(S.me.address)}">${avatar({ addr: S.me.address }, ' me-av')}<span>${esc(S.me.address)}</span><svg class="i chev-d" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg></button>
@@ -1681,7 +1690,9 @@ function renderRail() {
   const acct = $('#me .acct');
 
   if (dm && acct && !phone()) {
-    acct.prepend(dm);
+    const prefs = acct.querySelector('.prefs');
+    if (prefs) acct.insertBefore(dm, prefs.nextSibling);
+    else acct.prepend(dm);
 
     dm.classList.add('inbar');
   }
@@ -2678,6 +2689,8 @@ function renderList() {
 
       <h1 tabindex="-1">${esc(folderName())}</h1>
 
+      ${phone() ? `<div class="mobile-prefs">${prefsHtml()}</div>` : ''}
+
       ${!S.q ? `<span class="cnt fc">${f && f.unread ? tr('{count} unread', { count: f.unread }) : ''}</span>` : ''}
 
       ${S.q ? `<span class="cnt sc${searchBusy() && !S.items.length ? ' busy' : ''}" aria-live="polite">${esc(foundText())}</span>` : ''}
@@ -2705,7 +2718,6 @@ function renderList() {
 
       ${S.q ? `<button class="clear" type="button" data-act="clear" aria-label="${tr('Clear search')}">${icon('close')}</button>` : '<kbd aria-hidden="true">/</kbd>'}
 
-      ${prefsHtml()}
       <button class="me-b" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="${tr('Your account')}" title="${esc(S.me.address)}">${avatar({ addr: S.me.address, name: S.me.display })}</button>
 
     </form>
@@ -12134,7 +12146,7 @@ function drawSettings(sec) {
 
         `<div class="swatches" role="radiogroup" aria-labelledby="h-theme">${THEMES.map(
           ([k, n]) => {
-            const on = (S.me.theme || 'dark') === k;
+            const on = (S.me.theme || 'light') === k;
 
             return `<button class="swatch" type="button" role="radio" aria-checked="${on}" data-set="theme-${k}"><span class="dot" data-t="${k}"></span>${tr(n)}</button>`;
           },

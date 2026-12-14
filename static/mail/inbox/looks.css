@@ -2432,10 +2432,13 @@ body.dock-drag {
 }
 
 @media (min-width: 1024px), (hover: hover) {
-  .rail-foot .acct:has(> .demo-mark.inbar) {
+  .rail-foot .acct {
     display: flex;
     align-items: center;
     gap: 12px;
+  }
+  .rail-foot .acct > .prefs {
+    margin: 0;
   }
   .demo-mark.inbar {
     position: static;
