@@ -55,7 +55,14 @@ python tools/verify-vendor.py
 
 项目没有框架、打包器或 `package.json`，浏览器直接加载 ES module。模板包含 Django 标签，并引用仓库外的站点 include、CSS、manifest 路由和 nojs 表单，因此**不能直接作为纯静态站点独立运行**。
 
-localhost 下存在 `?demo` 演示模式，但仍需 Django 兼容的模板渲染环境。部署修改版时需自行提供对应服务端和缺失的站点资源。
+localhost 下存在 `?demo` 演示模式。仓库提供了仅用于本地查看的 Django 预览壳：
+
+```sh
+python -m pip install Django
+python tools/preview.py
+```
+
+然后打开 `http://127.0.0.1:8000/inbox/?demo`；注册页为 `/signup/?demo`，登录页为 `/login/?demo`。预览壳只补齐模板、静态文件和站点 include，不实现真实邮件服务端。部署修改版时仍需自行提供对应后端和缺失的站点资源。
 
 ## 兼容性与升级
 

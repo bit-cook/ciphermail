@@ -114,7 +114,7 @@ export function toast(text, action, ms) {
           };
   });
   const pane = document.getElementById('pane'),
-    fab = documenel.querySelector('.fab');
+    fab = document.querySelector('.fab');
   const fr = fab && getComputedStyle(fab).display !== 'none' ? fab.getBoundingClientRect() : null;
   const desk = matchMedia('(min-width: 1024px), (hover: hover)').matches;
   const pr =
@@ -131,7 +131,7 @@ export function toast(text, action, ms) {
   if (desk) {
     el.style.left = '';
     el.style.bottom = '';
-    const d = documenel.querySelector('.dock');
+    const d = document.querySelector('.dock');
     if (d && d.offsetWidth) {
       const dr = d.getBoundingClientRect(),
         tw = el.offsetWidth || 320,
@@ -162,24 +162,24 @@ export const artFor = (name, domain) =>
   `/static/mail/shared/art/${name}-${LETTERED.includes(domain) ? domain : 'blank'}.svg`;
 
 export const FREE_DOMAIN =
-  documenel.querySelector('meta[name="foldoy-free-domain"]')?.content || 'foldoy.com';
+  document.querySelector('meta[name="foldoy-free-domain"]')?.content || 'foldoy.com';
 export const FREE_DOMAINS = [
   ...new Set([
     FREE_DOMAIN,
-    ...(documenel.querySelector('meta[name="foldoy-free-domains"]')?.content || '')
+    ...(document.querySelector('meta[name="foldoy-free-domains"]')?.content || '')
       .split(',')
       .map(d => d.trim())
       .filter(Boolean),
   ]),
 ];
 export const CLOSED_DOMAINS = (
-  documenel.querySelector('meta[name="foldoy-closed-domains"]')?.content || ''
+  document.querySelector('meta[name="foldoy-closed-domains"]')?.content || ''
 )
   .split(',')
   .map(d => d.trim())
   .filter(Boolean);
 export const PLUS_DOMAINS = (
-  documenel.querySelector('meta[name="foldoy-plus-domains"]')?.content || ''
+  document.querySelector('meta[name="foldoy-plus-domains"]')?.content || ''
 )
   .split(',')
   .map(d => d.trim())
@@ -203,7 +203,7 @@ export function picker(
   } = {},
 ) {
   const id = 'p' + Math.random().toString(36).slice(2, 7);
-  hosel.innerHTML = `
+  host.innerHTML = `
     <div class="field pick-field">
       <input id="${id}" name="name" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="32" placeholder="${esc(placeholder)}" value="${esc(name)}" aria-label="${esc(label)}">
       <span class="mirror" aria-hidden="true"></span>

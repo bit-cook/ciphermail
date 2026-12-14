@@ -1,0 +1,48 @@
+.preview-site-header,
+.preview-site-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 18px 24px;
+  color: #e9e9ee;
+  font: 13px/1.4 system-ui, sans-serif;
+}
+
+.preview-site-header {
+  border-bottom: 1px solid #24252a;
+}
+
+.preview-site-footer {
+  border-top: 1px solid #24252a;
+  color: #8b8d96;
+}
+
+.preview-brand {
+  color: #fff;
+  font-size: 16px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.preview-brand span {
+  margin-left: 6px;
+  color: #9aa0ae;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.preview-badge {
+  padding: 4px 9px;
+  border: 1px solid #34363e;
+  border-radius: 999px;
+  color: #aeb3c0;
+  font-size: 11px;
+}
+
+.preview-site-footer a {
+  color: #9ab4ff;
+  text-decoration: none;
+}

@@ -1,0 +1,4 @@
+.preview-*
+.preview-static/
+__pycache__/
+*.py[cod]

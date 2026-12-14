@@ -105,6 +105,22 @@ const RAIL_ORDER = [
 
 const COUNTED = ['drafts', 'starred', 'snoozed', 'scheduled', 'screener'];
 
+const FOLDER_LABELS = {
+  inbox: 'Inbox',
+  screener: 'Screener',
+  drafts: 'Drafts',
+  sent: 'Sent',
+  starred: 'Starred',
+  snoozed: 'Snoozed',
+  scheduled: 'Scheduled',
+  archive: 'Archive',
+  junk: 'Junk',
+  trash: 'Trash',
+  all: 'All mail',
+};
+
+const folderDisplayName = f => tr(FOLDER_LABELS[f?.role] || f?.name || 'Inbox');
+
 const ORDERS = 'orders@foldoy.com';
 
 const DEPOSIT_URL = siteUrl('/account/deposit/');
@@ -1576,7 +1592,7 @@ function renderRail() {
 
       const kids = !f.role && parents.has(f.id);
 
-      const a = `<a href="#/f/${f.id}" class="${pend ? 'off' : ''}${d > 1 ? ' sub' : ''}${kids ? ' kids' : ''}"${d > 1 ? ` style="--d:${d - 1}"` : ''} ${cur ? 'aria-current="page"' : ''}>${icon(FOLDER_ICON[f.role] || 'folder')}<span>${esc(f.name)}</span>${n ? `<span class="n ${!COUNTED.includes(f.role) ? 'unread' : ''}">${n}</span>` : ''}</a>`;
+      const a = `<a href="#/f/${f.id}" class="${pend ? 'off' : ''}${d > 1 ? ' sub' : ''}${kids ? ' kids' : ''}"${d > 1 ? ` style="--d:${d - 1}"` : ''} ${cur ? 'aria-current="page"' : ''}>${icon(FOLDER_ICON[f.role] || 'folder')}<span>${esc(folderDisplayName(f))}</span>${n ? `<span class="n ${!COUNTED.includes(f.role) ? 'unread' : ''}">${n}</span>` : ''}</a>`;
 
       const row =
         cur && !pend
@@ -1587,7 +1603,7 @@ function renderRail() {
 
       const shut = fs.has(f.id);
 
-      return `<div class="navp">${row}<button class="fold" type="button" data-act="foldtoggle" data-fid="${esc(f.id)}" aria-expanded="${!shut}" aria-label="${shut ? tr('Show') : tr('Hide')} the folders in ${esc(f.name)}" title="${shut ? tr('Show') : tr('Hide')} subfolders"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M5 3.5L8.5 7 5 10.5"/></svg></button></div>`;
+      return `<div class="navp">${row}<button class="fold" type="button" data-act="foldtoggle" data-fid="${esc(f.id)}" aria-expanded="${!shut}" aria-label="${shut ? tr('Show') : tr('Hide')} the folders in ${esc(folderDisplayName(f))}" title="${shut ? tr('Show') : tr('Hide')} subfolders"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M5 3.5L8.5 7 5 10.5"/></svg></button></div>`;
     })
 
     .join('');
@@ -2483,20 +2499,8 @@ function threadNames(m) {
     for (const p of out ? x.to : [x.from])
       if (p?.addr && !seen.some(y => y.addr === p.addr)) seen.push(p);
 
-  return seen.map(p => (mine(p.addr) ? 'me' : (p.name || p.addr).split(/[\s@]/)[0])).join(', ');
+  return seen.map(p => (mine(p.addr) ? tr('me') : (p.name || p.addr).split(/[\s@]/)[0])).join(', ');
 }
-
-const PLACE_NAMES = {
-  screener: 'Screener',
-
-  snoozed: 'Snoozed',
-
-  scheduled: 'Scheduled',
-
-  starred: 'Starred',
-
-  all: 'All mail',
-};
 
 function setTitle() {
   const n = (S.folders.find(f => f.role === 'inbox') || {}).unread || 0;
@@ -2522,7 +2526,7 @@ function setTitle() {
             ? tr('Admin')
             : h[0] === 'compose'
               ? tr('New message')
-              : (S.folders.find(f => f.id === id) || { name: tr(PLACE_NAMES[id] || 'Inbox') }).name;
+              : folderDisplayName(S.folders.find(f => f.id === id) || { role: id });
 
   const title = `${n ? `(${n}) ` : ''}${place} · CipherMail`;
 
@@ -2559,13 +2563,15 @@ addEventListener('pageshow', e => {
 function folderName() {
   return S.q
     ? tr('Search')
-    : (S.folders.find(f => f.id === S.folder) || { name: tr(PLACE_NAMES[S.folder] || 'Inbox') })
-        .name;
+    : folderDisplayName(S.folders.find(f => f.id === S.folder) || { role: S.folder });
 }
 
 const ltotText = () =>
   S.items.length
-    ? `1-${S.items.length} of ${S.next?.total || (S.next ? `${S.items.length}+` : S.items.length)}`
+    ? tr('1-{end} of {total}', {
+        end: S.items.length,
+        total: S.next?.total || (S.next ? `${S.items.length}+` : S.items.length),
+      })
     : '';
 
 function chipsHtml(f) {
@@ -2650,7 +2656,7 @@ function renderList() {
 
       ${ctl && !phone() ? `<button class="iconbtn panemode" type="button" data-act="panemode" aria-label="${splitPane() ? tr('Open mail over the list') : tr('Open mail beside the list')}" aria-pressed="${splitPane()}"><svg class="i" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2" fill="none"/>${splitPane() ? '<path d="M9 4v12"/>' : '<path d="M3 8h14"/>'}</svg></button>` : ''}
 
-      ${ctl && !['drafts', 'sent', 'scheduled'].includes(S.folder) ? `<span class="sp"></span><button class="ufilter" type="button" data-act="unreadonly" aria-pressed="${S.unreadOnly}">Unread${f && f.unread ? `<span class="ub">${f.unread > 99 ? '99+' : f.unread}</span>` : ''}</button>` : ''}
+      ${ctl && !['drafts', 'sent', 'scheduled'].includes(S.folder) ? `<span class="sp"></span><button class="ufilter" type="button" data-act="unreadonly" aria-pressed="${S.unreadOnly}">${tr('Unread')}${f && f.unread ? `<span class="ub">${f.unread > 99 ? '99+' : f.unread}</span>` : ''}</button>` : ''}
 
       ${look() && ctl ? `<span class="ltot">${ltotText()}</span>` : ''}
 
@@ -4765,7 +4771,7 @@ function reveal() {
 const folderChip = m => {
   const f = S.folders.find(x => x.id === m.folder || x.role === m.folder);
 
-  return f ? ` <span class="fchip" aria-hidden="true">${esc(f.name)}</span>` : '';
+  return f ? ` <span class="fchip" aria-hidden="true">${esc(folderDisplayName(f))}</span>` : '';
 };
 
 function renderReader(m) {
@@ -9998,7 +10004,7 @@ function folderPath(id) {
 const folderLabel = id => {
   const f = S.folders.find(x => x.id === id);
 
-  return f ? (f.role || f.view ? f.name : folderPath(id)) : id;
+  return f ? (f.role || f.view ? folderDisplayName(f) : folderPath(id)) : id;
 };
 
 function moveMenu(bulkMode, at) {
@@ -11691,7 +11697,7 @@ function drawSettings(sec) {
     ar = S.me.autoreply || {};
 
   const ruleSays = r =>
-    `${r.field === 'from' ? tr('From') : tr('Sent to')} <b>${esc(r.value)}</b>: ${r.action === 'move' ? `move to ${esc(folderLabel(r.folder))}` : r.action === 'star' ? 'star it' : 'mark it read'}`;
+    `${r.field === 'from' ? tr('From') : tr('Sent to')} <b>${esc(r.value)}</b>: ${r.action === 'move' ? tr('move to {folder}', { folder: esc(folderLabel(r.folder)) }) : r.action === 'star' ? tr('star it') : tr('mark it read')}`;
 
   const dayVal = iso => {
     const d = iso ? new Date(iso) : null;
