@@ -553,6 +553,11 @@ MANUAL = {
     "Looking through your mail again": "再次检查你的邮件",
     "1-{end} of {total}": "第 1-{end} 条，共 {total} 条",
     "optional": "可选",
+    "Language and appearance": "语言与外观",
+    "Language": "语言",
+    "Appearance": "外观",
+    "Light": "亮色",
+    "Dark": "暗色",
 }
 
 CODE_HINTS = re.compile(

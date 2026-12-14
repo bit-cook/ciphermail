@@ -8,6 +8,8 @@
     <title data-i18n="An encrypted message · foldoy">加密邮件 · CipherMail</title>
     <meta name="theme-color" content="#000000" />
     <script src="{% static 'mail/shared/i18n/boot.js' %}"></script>
+    <script src="{% static 'mail/shared/theme.js' %}"></script>
+    <script src="{% static 'mail/shared/prefs.js' %}"></script>
     <link rel="icon" href="{% static 'mail/shared/favicon.svg' %}" type="image/svg+xml" />
     <link rel="stylesheet" href="{% static 'mail/shared/base.css' %}" />
     <link rel="stylesheet" href="{% static 'mail/signup/signup.css' %}" />
@@ -19,10 +21,7 @@
       {% include "_site_header.html" %}
       <main class="split">
         <div class="form-col">
-          <div class="locale-switch" role="group" aria-label="Language">
-            <button type="button" data-ciphermail-locale="zh-CN">中文</button>
-            <button type="button" data-ciphermail-locale="en">English</button>
-          </div>
+          {% include "mail/_prefs.html" %}
           <form class="step" id="lockf" novalidate>
             <h1 class="hl" tabindex="-1" id="lockh">
               <span data-i18n="An encrypted message">一条加密消息</span>

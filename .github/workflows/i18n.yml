@@ -27,5 +27,9 @@ jobs:
           node --check static/mail/locked/locked.js
           node --check static/mail/shared/ui.js
           node --check static/mail/shared/api.js
+          node --check static/mail/shared/theme.js
+          node --check static/mail/shared/prefs.js
+          node --check static/mail/shared/sample-data.js
+          node --check static/mail/shared/sample-pgp.js
           node --check static/mail/shared/i18n/core.js
           node --check static/mail/shared/i18n/boot.js

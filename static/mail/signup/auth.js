@@ -165,16 +165,7 @@ const pk = picker($('#picker'), {
   name: PRE,
   ...(DOMAINS.some(o => o.d === PRED && o.plan === 'Free') ? { domain: PRED } : {}),
   domains: DOMAINS.map(o => ({ ...o, off: !PAID && o.plan !== 'Free' })),
-  note: PAID
-    ? tr('@veil.no mailboxes open with Polar, $7/mo or $84/yr.')
-    : n =>
-        tr('{domains} open with Polar, when paid plans open. Until then, take {name}@{domain}.', {
-          domains: DOMAINS.filter(o => o.plan !== 'Free')
-            .map(o => '@' + o.d)
-            .join(', '),
-          name: n || tr('yourname'),
-          domain: FREE_DOMAIN,
-        }),
+  note: tr('@demo.email is the local demo domain.'),
   onChange: v => {
     Object.assign(st, v);
     planLine();
@@ -206,14 +197,13 @@ async function check() {
   st.ok = r.ok;
   avail.className = 'say ' + (r.ok ? 'ok' : 'bad');
   avail.innerHTML = r.ok
-    ? `${icon('check', 'i ck')}<b>${esc(name)}@${esc(domain)}</b> ${tr('is available.')}${domain === 'veil.no' ? ` ${tr('Its mailbox opens with Polar.')}` : ''}`
+    ? `${icon('check', 'i ck')}<b>${esc(name)}@${esc(domain)}</b> ${tr('is available.')}`
     : esc(r.message);
   sugg.innerHTML = '';
   if (/taken/i.test(r.message)) {
     const tries = [
-      [name, domain === FREE_DOMAIN ? 'veil.no' : FREE_DOMAIN],
       [`${name}.${String(new Date().getFullYear()).slice(2)}`, domain],
-      [`${name}.no`, domain],
+      [`${name}.demo`, domain],
       [`the.${name}`, domain],
     ].filter(([, d]) => PAID || d === FREE_DOMAIN);
     const free = [];

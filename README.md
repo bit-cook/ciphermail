@@ -6,6 +6,20 @@
 - 许可证：AGPL-3.0，见 `LICENSE`
 - 当前范围：Webmail 浏览器客户端；**不包含 Foldoy 服务端、 staff panel、站点页头页脚、条款/隐私页面或邮件发送服务**
 
+## 示例预览
+
+![CipherMail 收件箱示例](docs/preview.png)
+
+本地演示使用 `demo.email` 示例域名和 Alice、Bob、Charlie、Eve 等密码学经典人物，邮件内容为中文示例数据。
+
+- 收件箱：`http://127.0.0.1:8000/inbox/?demo`
+- 登录页：`http://127.0.0.1:8000/login/?demo`
+- 注册页：`http://127.0.0.1:8000/signup/?demo`
+- 默认账号：`alice@demo.email`
+- 默认密码：`fjord-morning-12`
+- 双重验证码：`135790`
+- 恢复邮箱验证码：`246810`
+
 ## 语言与国际化
 
 - 默认语言：`zh-CN`

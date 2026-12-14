@@ -45,10 +45,10 @@ from django.contrib.staticfiles.views import serve as static_serve
 
 def base_context(mode="login"):
     return {
-        "free_mail_domain": "foldoy.com",
-        "free_mail_domains": ["foldoy.com"],
+        "free_mail_domain": "demo.email",
+        "free_mail_domains": ["demo.email"],
         "closed_mail_domains": [],
-        "plus_mail_domains": ["veil.no"],
+        "plus_mail_domains": [],
         "fast_boot": False,
         "mode": mode,
         "home_host": "localhost:8000",
@@ -105,9 +105,9 @@ def locked(request, token):
 def locked_data(request, token):
     return JsonResponse(
         {
-            "from": "Mira <mira@example.com>",
+            "from": "Bob <bob@demo.email>",
             "expires": "2099-12-31T23:59:00Z",
-            "hint": "本地预览：这是一个演示收件人",
+            "hint": "本地预览：Bob 发给 Alice 的演示邮件",
             "armored": "-----BEGIN PGP MESSAGE-----\n\nlocal-preview-only\n-----END PGP MESSAGE-----",
         }
     )

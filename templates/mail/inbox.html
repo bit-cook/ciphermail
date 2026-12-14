@@ -27,6 +27,8 @@
       crossorigin
     />
     <script src="{% static 'mail/shared/i18n/boot.js' %}"></script>
+    <script src="{% static 'mail/shared/theme.js' %}"></script>
+    <script src="{% static 'mail/shared/prefs.js' %}"></script>
     <script src="{% static 'mail/inbox/early.js' %}"></script>
     <script src="{% static 'mail/inbox/fresh.js' %}" defer></script>
     <link rel="stylesheet" href="{% static 'mail/shared/base.css' %}" />
@@ -80,10 +82,6 @@
             aria-label="关闭菜单"
             data-i18n-attr="aria-label:Close menu"
           ></button>
-          <div class="locale-switch rail-locale" role="group" aria-label="Language">
-            <button type="button" data-ciphermail-locale="zh-CN">中文</button>
-            <button type="button" data-ciphermail-locale="en">English</button>
-          </div>
         </div>
         <button class="pill light write" type="button" data-act="compose" disabled>
           <svg class="i" viewBox="0 0 20 20" aria-hidden="true">
@@ -131,14 +129,6 @@
               <path d="M3.5 8h13v8a.5.5 0 01-.5.5H4a.5.5 0 01-.5-.5V8z" />
               <path d="M5 5.5h10M6.5 3h7" /></svg
             ><span><span data-i18n="All mail">所有邮件</span></span></a
-          >
-        </nav>
-        <nav class="nav nav-2" id="nav3" aria-label="余额" data-i18n-attr="aria-label:Balance">
-          <a href="/account/deposit/" class="off"
-            ><svg class="i" viewBox="0 0 20 20" aria-hidden="true">
-              <circle cx="10" cy="10" r="6.5" />
-              <path d="M10 7v6M7 10h6" /></svg
-            ><span><span data-i18n="Add funds">充值</span></span></a
           >
         </nav>
         <nav class="nav nav-2" id="nav2" aria-label="账户" data-i18n-attr="aria-label:Account">

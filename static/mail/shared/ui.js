@@ -157,12 +157,12 @@ export function toast(text, action, ms) {
   tt = setTimeout(() => el.classList.remove('on'), ms || (acts.length ? 6000 : 3200));
 }
 
-const LETTERED = ['foldoy.com', 'veil.no'];
+const LETTERED = ['demo.email'];
 export const artFor = (name, domain) =>
   `/static/mail/shared/art/${name}-${LETTERED.includes(domain) ? domain : 'blank'}.svg`;
 
 export const FREE_DOMAIN =
-  document.querySelector('meta[name="foldoy-free-domain"]')?.content || 'foldoy.com';
+  document.querySelector('meta[name="foldoy-free-domain"]')?.content || 'demo.email';
 export const FREE_DOMAINS = [
   ...new Set([
     FREE_DOMAIN,
@@ -184,10 +184,7 @@ export const PLUS_DOMAINS = (
   .split(',')
   .map(d => d.trim())
   .filter(Boolean);
-export const DOMAINS = [
-  ...FREE_DOMAINS.map(d => ({ d, plan: 'Free' })),
-  ...['veil.no'].filter(d => !FREE_DOMAINS.includes(d)).map(d => ({ d, plan: 'Polar' })),
-];
+export const DOMAINS = FREE_DOMAINS.map(d => ({ d, plan: 'Free' }));
 
 export function picker(
   host,

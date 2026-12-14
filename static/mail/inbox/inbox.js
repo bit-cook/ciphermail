@@ -121,7 +121,7 @@ const FOLDER_LABELS = {
 
 const folderDisplayName = f => tr(FOLDER_LABELS[f?.role] || f?.name || 'Inbox');
 
-const ORDERS = 'orders@foldoy.com';
+const ORDERS = 'orders@demo.email';
 
 const DEPOSIT_URL = siteUrl('/account/deposit/');
 
@@ -132,6 +132,36 @@ const SEES_URL = location.hostname.startsWith('mail.')
   : '/what-we-can-see/';
 
 const PLAN = { free: 'Free', plus: 'foldoy+', polar: 'Polar', early: 'Early supporter' };
+
+const prefsHtml = () => `<div class="prefs">
+  <button class="prefs-btn" type="button" data-ciphermail-prefs aria-haspopup="dialog" aria-expanded="false" aria-label="${tr('Language and appearance')}">
+    <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3c2 2 3 4.4 3 7s-1 5-3 7c-2-2-3-4.4-3-7s1-5 3-7Z"/></svg>
+    <span class="pref-label">${getLocale() === 'en' ? 'EN' : '中文'}</span>
+    <svg class="i pref-chev" viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4"/></svg>
+  </button>
+  <div class="prefs-pop" role="dialog" aria-label="${tr('Language and appearance')}" hidden>
+    <div class="prefs-group">
+      <div class="prefs-title">${tr('Language')}</div>
+      <div class="prefs-options">
+        <button type="button" data-ciphermail-locale="zh-CN" aria-checked="${getLocale() === 'zh-CN'}"><span>中文</span></button>
+        <button type="button" data-ciphermail-locale="en" aria-checked="${getLocale() === 'en'}"><span>English</span></button>
+      </div>
+    </div>
+    <div class="prefs-group">
+      <div class="prefs-title">${tr('Appearance')}</div>
+      <div class="prefs-options">
+        <button type="button" data-ciphermail-theme-set="light" aria-checked="${document.documentElement.dataset.themePick === 'light'}">
+          <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.5"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M4.3 15.7l1.4-1.4M14.3 5.7l1.4-1.4"/></svg>
+          <span>${tr('Light')}</span>
+        </button>
+        <button type="button" data-ciphermail-theme-set="dark" aria-checked="${document.documentElement.dataset.themePick !== 'light'}">
+          <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 12.4A7 7 0 0 1 7.6 3.5a7 7 0 1 0 8.9 8.9Z"/></svg>
+          <span>${tr('Dark')}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>`;
 
 const usd = n => `$${Number(n || 0).toFixed(2)}`;
 
@@ -191,7 +221,6 @@ function acctCard() {
 
       <a role="menuitem" href="${PLANS_URL}">${icon('plans')}<span>${tr('Pricing')}</span></a>
 
-      <a role="menuitem" href="${siteUrl('/')}">${icon('home')}<span>foldoy.com</span></a>
 
     </div>
 
@@ -466,7 +495,7 @@ const nameOf = p => p.name || knownName(p.addr) || p.addr;
 const tone = p => {
   const a = (p?.addr || '').toLowerCase();
 
-  if (a === 'orders@foldoy.com') return 'house';
+  if (a === 'orders@demo.email') return 'house';
 
   let h = 0;
 
@@ -580,7 +609,7 @@ function paintTheme(t) {
 
   document.documentElement.dataset.themePick = t;
 
-  remember('foldoy-theme', t);
+  remember('ciphermail-theme', t);
 
   document
 
@@ -598,10 +627,11 @@ function paintTheme(t) {
 lightQ.addEventListener('change', () => {
   if (document.documentElement.dataset.themePick === 'system') paintTheme('system');
 });
+addEventListener('ciphermail-theme-change', e => paintTheme(e.detail.theme));
 
 paintAccent(recall('foldoy-accent'));
 
-paintTheme(recall('foldoy-theme'));
+paintTheme(recall('ciphermail-theme') || recall('foldoy-theme'));
 
 document.documentElement.dataset.look = 'b';
 
@@ -693,7 +723,7 @@ async function boot() {
 
   paintAccent(S.me.accent);
 
-  paintTheme(S.me.theme);
+  paintTheme(recall('ciphermail-theme') || recall('foldoy-theme') || S.me.theme);
 
   if (!S.me.e2e && (S.me.mailbox === 'none' || S.me.waiting_for === 'key' || !S.me.address))
     return claimPane();
@@ -1615,10 +1645,6 @@ function renderRail() {
     nc.style.setProperty('--rl', `${lab.offsetLeft + lab.offsetWidth + 2}px`);
 
   setTitle();
-
-  $('#nav3').innerHTML = `
-
-    <a href="${DEPOSIT_URL}">${icon('addfunds')}<span>${tr('Add funds')}</span><span class="n">${usd(S.me.balance_usd)}</span></a>`;
 
   $('#nav2').innerHTML = `
 
@@ -2675,6 +2701,7 @@ function renderList() {
 
       ${S.q ? `<button class="clear" type="button" data-act="clear" aria-label="${tr('Clear search')}">${icon('close')}</button>` : '<kbd aria-hidden="true">/</kbd>'}
 
+      ${prefsHtml()}
       <button class="me-b" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="${tr('Your account')}" title="${esc(S.me.address)}">${avatar({ addr: S.me.address, name: S.me.display })}</button>
 
     </form>
@@ -5953,7 +5980,7 @@ async function showHtml(m, images = S.me.images !== false) {
 
   const fr = $('.htmlmail', pane);
 
-  if (fr) mountHtml(fr, c, m.from?.addr === 'orders@foldoy.com' && m.arrival !== 'e2e');
+  if (fr) mountHtml(fr, c, m.from?.addr === 'orders@demo.email' && m.arrival !== 'e2e');
 }
 
 async function showImages() {
@@ -10959,7 +10986,7 @@ function newAlias() {
 
       ...(paying ? PLUS_DOMAINS : []),
 
-      ...(S.me.plan === 'polar' ? ['veil.no'] : []),
+      ...(S.me.plan === 'polar' ? ['demo.email'] : []),
     ]),
   ]
 
@@ -12864,9 +12891,9 @@ function drawSettings(sec) {
 
         `<ul class="kv">
 
-          ${S.me.primary_address ? row(tr('Your @foldoy.com address'), `<b class="strong long">${esc(S.me.primary_address)}</b>`, `<button class="pill line sm" type="button" data-copy="${esc(S.me.primary_address)}">${tr('Copy')}</button>`) : ''}
+          ${S.me.primary_address ? row(tr('Your @demo.email address'), `<b class="strong long">${esc(S.me.primary_address)}</b>`, `<button class="pill line sm" type="button" data-copy="${esc(S.me.primary_address)}">${tr('Copy')}</button>`) : ''}
 
-          ${S.me.can_claim_address && setMode !== 'claim' ? row(tr('Your @foldoy.com address'), '', btn('claim', 'Claim', 'light'), tr('Comes with {v0}. {v1} keeps working.', { v0: PLAN[S.me.plan], v1: esc(S.me.address) })) : ''}
+          ${S.me.can_claim_address && setMode !== 'claim' ? row(tr('Your @demo.email address'), '', btn('claim', 'Claim', 'light'), tr('Comes with {v0}. {v1} keeps working.', { v0: PLAN[S.me.plan], v1: esc(S.me.address) })) : ''}
 
           ${row(tr('Your address'), `<b class="strong long">${esc(S.me.address)}</b>`, `<button class="pill line sm" type="button" data-copy="${esc(S.me.address)}">${tr('Copy')}</button>`)}
 
@@ -12890,7 +12917,7 @@ function drawSettings(sec) {
           setMode === 'claim'
             ? `<form class="form newa" id="claimf" novalidate>
 
-          <label class="label">${tr('Your @foldoy.com address')}</label><div id="claimpick"></div>
+          <label class="label">${tr('Your @demo.email address')}</label><div id="claimpick"></div>
 
           <p class="t">Mail you send goes out from it. ${esc(S.me.address)} keeps receiving.</p>
 
@@ -14198,13 +14225,13 @@ function drawSettings(sec) {
 
   if (addrf) {
     const ap = picker($('#addrpick'), {
-      domains: ['veil.no', ...FREE_DOMAINS.filter(d => d !== 'veil.no')].map(d => ({
+      domains: ['demo.email', ...FREE_DOMAINS.filter(d => d !== 'demo.email')].map(d => ({
         d,
 
         plan: '',
       })),
 
-      domain: 'veil.no',
+      domain: 'demo.email',
 
       placeholder: 'name',
 
@@ -14246,9 +14273,9 @@ function drawSettings(sec) {
     const cp = picker($('#claimpick'), {
       name: S.me.address.split('@')[0],
 
-      domains: [{ d: 'foldoy.com', plan: '' }],
+      domains: [{ d: 'demo.email', plan: '' }],
 
-      domain: 'foldoy.com',
+      domain: 'demo.email',
 
       placeholder: 'name',
 
@@ -14269,7 +14296,7 @@ function drawSettings(sec) {
       }
 
       try {
-        const a = await account.createAddress(v.name, 'foldoy.com', true);
+        const a = await account.createAddress(v.name, 'demo.email', true);
 
         S.me = await api.session();
 
@@ -17259,6 +17286,7 @@ new MutationObserver(() =>
 ).observe(document.body, { subtree: true, childList: true });
 
 boot().catch(e => {
+  console.error(e);
   setView('pending', 'pane');
 
   pane.innerHTML = `<div class="blank"><div class="state"><h2>${tr("Your mail didn't load.")}</h2><p>${esc(e?.message || "foldoy didn't answer.")}</p>

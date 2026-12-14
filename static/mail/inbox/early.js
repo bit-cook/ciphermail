@@ -11,7 +11,7 @@
     return window.matchMedia && matchMedia(q).matches;
   };
   d.setAttribute('data-look', 'b');
-  var theme = get('foldoy-theme') || 'dark';
+  var theme = get('ciphermail-theme') || get('foldoy-theme') || 'dark';
   d.setAttribute(
     'data-theme',
     theme === 'system'

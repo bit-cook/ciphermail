@@ -295,7 +295,7 @@ const FREE_DOMS = [FREE_DOM, ...meta('foldoy-free-domains').split(',')]
   .map(d => d.trim().toLowerCase())
   .filter(Boolean);
 export const FOLDOY = new RegExp(
-  `@(${[...new Set(['foldoy.com', 'veil.no', 'dm.fo', ...FREE_DOMS])]
+  `@(${[...new Set(['demo.email', 'demo.email', 'demo.email', ...FREE_DOMS])]
     .filter(d => /^[a-z0-9.-]+$/.test(d))
     .map(d => d.replace(/\./g, '\\.'))
     .join('|')})$`,
@@ -798,7 +798,7 @@ async function remember(addr, fp, accept = false) {
   } catch {}
 }
 async function peekKey(addr) {
-  if (!FOLDOY.test(addr) || addr === 'orders@foldoy.com') return null;
+  if (!FOLDOY.test(addr) || addr === 'orders@demo.email') return null;
   try {
     const c = await lookup(addr);
     if (!c.matches) return null;
@@ -840,7 +840,7 @@ const ROLE_NAMES = new Set([
   'webmaster',
 ]);
 const isRole = a =>
-  FOLDOY.test(a) && a.endsWith('@foldoy.com') && ROLE_NAMES.has(a.split('@')[0].split('+')[0]);
+  FOLDOY.test(a) && a.endsWith('@demo.email') && ROLE_NAMES.has(a.split('@')[0].split('+')[0]);
 function lookup(a) {
   const hit = keyMem.get(a);
   if (hit && Date.now() - hit.at < 180000) return hit.p;
@@ -1218,7 +1218,7 @@ export const mail = {
     textSize = 0;
   },
   async senderKey(addr) {
-    if (!FOLDOY.test(addr) || addr === 'orders@foldoy.com') return null;
+    if (!FOLDOY.test(addr) || addr === 'orders@demo.email') return null;
     try {
       const c = await lookup(addr);
       if (!c.matches) return null;
@@ -1297,7 +1297,7 @@ const TAKEN = new Set([
   'sam',
   'leo',
 ]);
-const DOMAINS = [...new Set(['foldoy.com', 'veil.no', 'dm.fo', ...FREE_DOMS])];
+const DOMAINS = [...new Set(['demo.email', 'demo.email', 'demo.email', ...FREE_DOMS])];
 const PLANS = {
   free: { alias_limit: 3, quota: 1e9, domains: 0, addresses: 0, cashback: 0 },
   plus: { alias_limit: 50, quota: 15e9, domains: 1, addresses: 0, cashback: 0 },
@@ -1352,14 +1352,14 @@ async function scenario(name, extra) {
     return {
       ...(await scenario('pending', extra)),
       scenario: name,
-      address: 'kari@veil.no',
+      address: 'alice@demo.email',
       waiting_for: 'plan',
     };
   if (name === 'empty' || name === 'pending' || name === 'new') {
     const a = extra?.account || X.accounts.kari;
     return {
       ...base,
-      address: extra?.address || 'kari@foldoy.com',
+      address: extra?.address || 'alice@demo.email',
       display: '',
       plan: 'free',
       mailbox: name === 'empty' ? 'active' : 'pending',
@@ -1384,7 +1384,7 @@ async function scenario(name, extra) {
     mailbox: 'active',
     balance_usd: name === 'free' ? 0 : 14.2,
     used: name === 'polar' ? 3.4e9 : 2.3e9,
-    recovery_email: { address: 'mira.s@posteo.example', confirmed: true },
+    recovery_email: { address: 'alice.recovery@demo.email', confirmed: true },
     kdf: M.kdf,
     auth: M.auth,
     keys: clone(M.keys).filter(k => !k.extra || name === 'polar'),
@@ -1442,17 +1442,17 @@ async function scenario(name, extra) {
     s.domains = [
       {
         id: 'd1',
-        domain: 'solberg.family',
+        domain: 'alice.demo.email',
         status: 'active',
         created: iso(40 * 1440),
-        records: dnsRecords('solberg.family', true),
+        records: dnsRecords('alice.demo.email', true),
       },
       {
         id: 'd2',
-        domain: 'mira-draws.no',
+        domain: 'bob.demo.email',
         status: 'unverified',
         created: iso(60),
-        records: dnsRecords('mira-draws.no'),
+        records: dnsRecords('bob.demo.email'),
       },
     ];
   }
@@ -1484,13 +1484,13 @@ function dnsRecords(d, ok = null) {
       purpose: 'Ownership',
       ok,
     },
-    { type: 'MX', host: d, value: '10 mx.foldoy.com.', purpose: 'Mail', ok },
-    { type: 'TXT', host: d, value: 'v=spf1 include:_spf.foldoy.com ~all', purpose: 'SPF', ok },
+    { type: 'MX', host: d, value: '10 mx.demo.email.', purpose: 'Mail', ok },
+    { type: 'TXT', host: d, value: 'v=spf1 include:_spf.demo.email ~all', purpose: 'SPF', ok },
     { type: 'TXT', host: `foldoy._domainkey.${d}`, value: null, purpose: 'DKIM', ok: null },
     {
       type: 'TXT',
       host: `_dmarc.${d}`,
-      value: 'v=DMARC1; p=quarantine; rua=mailto:dmarc@foldoy.com',
+      value: 'v=DMARC1; p=quarantine; rua=mailto:dmarc@demo.email',
       purpose: 'DMARC',
       ok,
     },
@@ -1683,7 +1683,7 @@ async function standIn(method, path, body) {
     const name = (q.name || '').trim().toLowerCase(),
       domain = q.domain;
     if (!DOMAINS.includes(domain)) err('Pick one of the domains.');
-    const needs_plan = domain !== 'foldoy.com';
+    const needs_plan = domain !== 'demo.email';
     const p = nameProblem(name);
     if (p) return { ok: false, message: p[1], needs_plan };
     if (TAKEN.has(name) || name.startsWith('test'))
@@ -1841,7 +1841,7 @@ async function standIn(method, path, body) {
       S.recovery = clone(body.recovery);
       save();
     }
-    S.waiting_for = body.domain === 'foldoy.com' ? 'server' : 'plan';
+    S.waiting_for = body.domain === 'demo.email' ? 'server' : 'plan';
     save();
     return session(S);
   }
@@ -1877,7 +1877,7 @@ async function standIn(method, path, body) {
     const pk =
       own?.public_key ||
       X.contacts[a] ||
-      (a === 'kari@foldoy.com'
+      (a === 'alice@demo.email'
         ? X.accounts.kari.keys[0].public_key
         : a === ME.addr
           ? X.accounts.mira.keys[0].public_key
@@ -2259,7 +2259,7 @@ async function standIn(method, path, body) {
   if (r === 'GET messages' && parts[2] === 'raw') {
     const m = find(parts[1]);
     const addr = p => (p.name ? `"${p.name}" <${p.addr}>` : p.addr);
-    const head = `From: ${addr(m.from)}\r\nTo: ${m.to.map(addr).join(', ')}\r\nSubject: ${m.subject}\r\nDate: ${new Date(m.date).toUTCString()}\r\nMessage-ID: <${m.id}@foldoy.com>\r\nMIME-Version: 1.0\r\n`;
+    const head = `From: ${addr(m.from)}\r\nTo: ${m.to.map(addr).join(', ')}\r\nSubject: ${m.subject}\r\nDate: ${new Date(m.date).toUTCString()}\r\nMessage-ID: <${m.id}@demo.email>\r\nMIME-Version: 1.0\r\n`;
     const b = 'pgp' + m.id;
     const bodyTxt = m.armored
       ? `Content-Type: multipart/encrypted; protocol="application/pgp-encrypted"; boundary="${b}"\r\n\r\n--${b}\r\nContent-Type: application/pgp-encrypted\r\n\r\nVersion: 1\r\n\r\n--${b}\r\nContent-Type: application/octet-stream; name="encrypted.asc"\r\n\r\n${m.armored}\r\n--${b}--\r\n`
@@ -2896,11 +2896,11 @@ function demoMoving() {
   return [
     row('mv1', 'Havbanken', 'havbanken.example', 14, 2, null, 'old'),
     row('mv2', 'Strømly', 'stromly.example', 23, 1, null, 'old'),
-    row('mv3', 'Lillevik skole', 'lillevik-skole.example', 8, 5, null, 'old'),
-    row('mv4', 'Brekkevik Sykkel', 'brekkevik-sykkel.example', 6, 9, null, 'old'),
-    row('mv5', 'Nordvik Energi', 'nordvik-energi.example', 11, 40, 3, 'moved'),
+    row('mv3', 'Charlie 的研究所', 'charlie.example', 8, 5, null, 'old'),
+    row('mv4', 'Bob 的自行车店', 'bob-bikes.example', 6, 9, null, 'old'),
+    row('mv5', 'Eve 的实验室', 'eve-lab.example', 11, 40, 3, 'moved'),
     row('mv6', 'Apotek Nord', 'apoteknord.example', 4, 20, null, 'moved', true),
-    row('mv7', 'Kvikk Levering', 'kvikk.example', 31, 6, null, 'ignored'),
+    row('mv7', 'Trent 的山间小屋', 'trent-cabin.example', 31, 6, null, 'ignored'),
   ];
 }
 function movingView(s) {
@@ -2996,7 +2996,7 @@ function demoSenders(s, r, method, parts, q, body) {
       arrive(
         { name: 'Riverside Tannlege', addr: 'booking@riverside-tannlege.example' },
         'Your appointment on Thursday at 10:30',
-        'Hello Mira,\n\nThis confirms your check-up on Thursday at 10:30.\n\nRiverside Tannlege',
+        'Alice：\n\n已确认你周四 10:30 的预约。\n\nRiverside 牙科诊所',
         4,
       );
       arrive(
