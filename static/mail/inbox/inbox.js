@@ -133,33 +133,18 @@ const SEES_URL = location.hostname.startsWith('mail.')
 
 const PLAN = { free: 'Free', plus: 'CipherMail+', polar: 'Polar', early: 'Early supporter' };
 
-const prefsHtml = () => `<div class="prefs">
-  <button class="prefs-btn" type="button" data-ciphermail-prefs aria-haspopup="dialog" aria-expanded="false" aria-label="${tr('Language and appearance')}">
-    <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3c2 2 3 4.4 3 7s-1 5-3 7c-2-2-3-4.4-3-7s1-5 3-7Z"/></svg>
-    <span class="pref-label">${tr('Language')}</span>
-    <svg class="i pref-chev" viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4"/></svg>
-  </button>
-  <div class="prefs-pop" role="dialog" aria-label="${tr('Language and appearance')}" hidden>
-    <div class="prefs-group">
-      <div class="prefs-title">${tr('Language')}</div>
-      <div class="prefs-options">
-        <button type="button" data-ciphermail-locale="zh-CN" aria-checked="${getLocale() === 'zh-CN'}"><span>中文</span></button>
-        <button type="button" data-ciphermail-locale="en" aria-checked="${getLocale() === 'en'}"><span>English</span></button>
-      </div>
-    </div>
-    <div class="prefs-group">
-      <div class="prefs-title">${tr('Appearance')}</div>
-      <div class="prefs-options">
-        <button type="button" data-ciphermail-theme-set="light" aria-checked="${document.documentElement.dataset.themePick === 'light'}">
-          <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.5"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M4.3 15.7l1.4-1.4M14.3 5.7l1.4-1.4"/></svg>
-          <span>${tr('Light')}</span>
-        </button>
-        <button type="button" data-ciphermail-theme-set="dark" aria-checked="${document.documentElement.dataset.themePick !== 'light'}">
-          <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 12.4A7 7 0 0 1 7.6 3.5a7 7 0 1 0 8.9 8.9Z"/></svg>
-          <span>${tr('Dark')}</span>
-        </button>
-      </div>
-    </div>
+const prefsHtml = () => `<div class="pref-controls">
+  <div class="segmented theme-seg" role="group" aria-label="${tr('Appearance')}">
+    <button type="button" data-ciphermail-theme-set="light" aria-checked="${document.documentElement.dataset.themePick !== 'dark'}" title="${tr('Light')}">
+      <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.5"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M4.3 15.7l1.4-1.4M14.3 5.7l1.4-1.4"/></svg>
+    </button>
+    <button type="button" data-ciphermail-theme-set="dark" aria-checked="${document.documentElement.dataset.themePick === 'dark'}" title="${tr('Dark')}">
+      <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 12.4A7 7 0 0 1 7.6 3.5a7 7 0 1 0 8.9 8.9Z"/></svg>
+    </button>
+  </div>
+  <div class="segmented lang-seg" role="group" aria-label="${tr('Language')}">
+    <button type="button" data-ciphermail-locale="en" aria-checked="${getLocale() === 'en'}">EN</button>
+    <button type="button" data-ciphermail-locale="zh-CN" aria-checked="${getLocale() === 'zh-CN'}">中文</button>
   </div>
 </div>`;
 
@@ -1690,7 +1675,7 @@ function renderRail() {
   const acct = $('#me .acct');
 
   if (dm && acct && !phone()) {
-    const prefs = acct.querySelector('.prefs');
+    const prefs = acct.querySelector('.pref-controls');
     if (prefs) acct.insertBefore(dm, prefs.nextSibling);
     else acct.prepend(dm);
 

@@ -689,105 +689,52 @@ textarea::placeholder {
   color: var(--bg);
   background: var(--accent);
 }
-.prefs {
-  position: relative;
-  flex: none;
+.pref-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   width: max-content;
-  margin-left: auto;
+  flex: none;
 }
-.prefs-btn {
+.segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--plate-2);
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+.segmented button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  height: 34px;
-  padding: 0 10px;
+  min-width: 30px;
+  height: 28px;
+  padding: 0 8px;
   border-radius: 999px;
   color: var(--mute);
-  background: var(--plate);
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.prefs-btn:hover,
-.prefs-btn:focus-visible,
-.prefs-btn[aria-expanded='true'] {
-  color: var(--ink);
-  background: var(--plate-2);
-  outline: none;
-}
-.prefs-btn .i {
-  width: 16px;
-  height: 16px;
-}
-.prefs-btn .pref-chev {
-  width: 13px;
-  height: 13px;
-  transition: transform 0.16s ease;
-}
-.prefs-btn[aria-expanded='true'] .pref-chev {
-  transform: rotate(180deg);
-}
-.prefs-pop {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  z-index: 140;
-  width: min(252px, calc(100vw - 24px));
-  padding: 10px;
-  border: 1px solid var(--hair);
-  border-radius: 14px;
-  background: var(--pop);
-  box-shadow: var(--shadow-pop);
-}
-.prefs-group + .prefs-group {
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--hair);
-}
-.prefs-title {
-  margin: 0 4px 6px;
-  color: var(--mute);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.prefs-options {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-}
-.prefs-options button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-width: 0;
-  height: 36px;
-  padding: 0 8px;
-  border-radius: 9px;
-  color: var(--mute);
-  background: var(--plate);
-  font-size: 13px;
+  line-height: 1;
   white-space: nowrap;
 }
-.prefs-options button:hover,
-.prefs-options button:focus-visible {
+.segmented button:hover,
+.segmented button:focus-visible {
   color: var(--ink);
-  background: var(--plate-2);
   outline: none;
 }
-.prefs-options button[aria-checked='true'] {
+.segmented button[aria-checked='true'] {
   color: var(--ink);
-  background: var(--plate-3);
-  box-shadow: inset 0 0 0 1px var(--ring);
+  background: var(--bg);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
 }
-.prefs-options .i {
+.segmented .i {
   width: 15px;
   height: 15px;
 }
-.form-col > .prefs {
+.form-col > .pref-controls {
+  margin-left: auto;
   margin-bottom: 18px;
 }
 .mobile-prefs {
@@ -798,20 +745,22 @@ textarea::placeholder {
   .acct > .demo-mark {
     display: none;
   }
-  .acct > .prefs .pref-label,
-  .acct > .prefs .pref-chev {
+}
+@media (max-width: 1100px) and (hover: hover) {
+  .acct .me-a > span:not(.av) {
     display: none;
   }
-  .acct > .prefs .prefs-btn {
-    width: 34px;
+  .acct .me-a {
+    width: 44px;
     padding: 0;
+    justify-content: center;
   }
 }
 @media (max-width: 1023px) and (hover: none) {
   .mobile-prefs {
     display: block;
   }
-  .acct > .prefs {
+  .acct > .pref-controls {
     display: none;
   }
 }

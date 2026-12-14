@@ -2435,9 +2435,9 @@ body.dock-drag {
   .rail-foot .acct {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
   }
-  .rail-foot .acct > .prefs {
+  .rail-foot .acct > .pref-controls {
     margin: 0;
   }
   .demo-mark.inbar {

@@ -4374,7 +4374,7 @@ html[data-theme='light'] .ar-dates input {
     z-index: 6;
     top: calc((var(--top) - 40px) / 2 - var(--top));
     left: 16px;
-    width: min(600px, calc(100vw - var(--rail) - 340px));
+    width: min(600px, calc(100vw - var(--rail) - 360px));
     margin: 0;
   }
   .list {
