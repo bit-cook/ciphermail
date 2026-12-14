@@ -4,7 +4,7 @@
 
 > **项目边界**：CipherMail 目前开源的是 Webmail 浏览器客户端，不包含邮件服务端，也不提供公共邮箱托管服务。仓库中的 `?demo` 模式只使用本地模拟数据，不会发送真实邮件。部署真实服务时需要自行提供兼容的后端、站点资源和邮件投递系统。
 
-- 项目官网：<https://bit-cook.github.io/ciphermail/>
+- 项目官网：<https://osome.work/ciphermail/>（GitHub Pages；`https://bit-cook.github.io/ciphermail/` 会自动跳转）
 - GitHub 仓库：<https://github.com/bit-cook/ciphermail>
 - 上游仓库：<https://github.com/FoldoyMail/foldoy-mail>
 - 上游基线：`FoldoyMail/foldoy-mail@6e43b7afcca427959909ce10ef72cae2bd663e2e`
@@ -59,7 +59,8 @@ python tools/preview.py
 
 官网是单文件静态页面，CSS、JavaScript、SVG 和数据 URI 均内联，不依赖外部 CDN：
 
-- 在线地址：<https://bit-cook.github.io/ciphermail/>
+- 在线地址：<https://osome.work/ciphermail/>
+- GitHub Pages 地址：<https://bit-cook.github.io/ciphermail/>（自动跳转至自定义域名）
 - 源文件：[`docs/index.html`](docs/index.html)
 - 发布方式：GitHub Pages，从 `main` 分支的 `/docs` 目录发布
 
