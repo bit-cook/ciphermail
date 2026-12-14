@@ -122,6 +122,10 @@ def manifest(request):
             "display": "standalone",
             "background_color": "#000000",
             "theme_color": "#000000",
+            "icons": [
+                {"src": "/static/mail/shared/favicon.svg", "sizes": "any", "type": "image/svg+xml"},
+                {"src": "/static/mail/app/apple-touch-icon.png", "sizes": "180x180", "type": "image/png"},
+            ],
         }
     )
 

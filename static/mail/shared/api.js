@@ -1324,7 +1324,7 @@ async function scenario(name, extra) {
     sessions: [
       {
         id: 's1',
-        device: 'Firefox on Linux',
+        device: tr('Firefox on Linux'),
         country: 'Norway',
         since: iso(9 * 1440),
         seen: iso(0),
@@ -1332,7 +1332,7 @@ async function scenario(name, extra) {
       },
       {
         id: 's2',
-        device: 'Safari on iPhone',
+        device: tr('Safari on iPhone'),
         country: 'Norway',
         since: iso(30 * 1440),
         seen: iso(5 * 60),
@@ -1340,7 +1340,7 @@ async function scenario(name, extra) {
       },
       {
         id: 's3',
-        device: 'Chrome on Windows',
+        device: tr('Chrome on Windows'),
         country: 'Sweden',
         since: iso(61 * 1440),
         seen: iso(12 * 1440),
@@ -2548,7 +2548,7 @@ async function standIn(method, path, body) {
     if (!lim) err('Custom domains come with foldoy+.', 403);
     if (s.domains.length >= lim)
       err(
-        `${s.plan === 'polar' ? 'Polar' : 'foldoy+'} has ${lim} custom domain${lim > 1 ? 's' : ''}.`,
+        `${s.plan === 'polar' ? 'Polar' : 'CipherMail+'} has ${lim} custom domain${lim > 1 ? 's' : ''}.`,
         403,
       );
     const d = (body.domain || '')
@@ -2584,7 +2584,7 @@ async function standIn(method, path, body) {
     return {
       plans: Object.entries(PLANS).map(([id, p]) => ({
         id,
-        name: { free: 'Free', plus: 'foldoy+', polar: 'Polar' }[id],
+        name: { free: 'Free', plus: 'CipherMail+', polar: 'Polar' }[id],
         prices:
           id === 'free'
             ? null
@@ -2602,7 +2602,7 @@ async function standIn(method, path, body) {
     return {
       plans: Object.entries(PLANS).map(([id, p]) => ({
         id,
-        name: { free: 'Free', plus: 'foldoy+', polar: 'Polar' }[id],
+        name: { free: 'Free', plus: 'CipherMail+', polar: 'Polar' }[id],
         prices:
           id === 'free'
             ? null
@@ -2624,21 +2624,21 @@ async function standIn(method, path, body) {
           : [
               {
                 date: iso(2 * 60),
-                what: 'Deposit, Bitcoin',
+                what: tr('Deposit, Bitcoin'),
                 usd: '10.00',
-                status: 'Payment seen',
+                status: tr('Payment seen'),
                 href: '/account/deposit/',
               },
               {
                 date: iso(18 * 1440),
-                what: 'foldoy+, a month',
+                what: tr('foldoy+, a month'),
                 usd: '-4.00',
                 status: '',
                 href: '',
               },
               {
                 date: iso(18 * 1440 + 30),
-                what: 'Added funds, Monero',
+                what: tr('Added funds, Monero'),
                 usd: '+20.00',
                 status: '',
                 href: '',
@@ -2776,7 +2776,7 @@ async function standIn(method, path, body) {
       save();
       return {
         secret: s.tfSecret,
-        otpauth_uri: `otpauth://totp/foldoy:${encodeURIComponent(s.address)}?secret=${s.tfSecret.replace(/ /g, '')}&issuer=foldoy`,
+        otpauth_uri: `otpauth://totp/CipherMail:${encodeURIComponent(s.address)}?secret=${s.tfSecret.replace(/ /g, '')}&issuer=CipherMail`,
         qr_svg: fakeQr(s.tfSecret),
       };
     }

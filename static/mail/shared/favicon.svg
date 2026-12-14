@@ -1,1 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><style>path{fill:#07080C}@media (prefers-color-scheme:dark){path{fill:#F3F1EC}}</style><path d="M14 47.75H76A31 31 0 0 0 14 47.75Z"/><path d="M24 52.25H86A31 31 0 0 1 24 52.25Z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="bg" x1="12" y1="8" x2="88" y2="94" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#152036"/>
+      <stop offset="1" stop-color="#05070C"/>
+    </linearGradient>
+    <linearGradient id="mint" x1="24" y1="30" x2="78" y2="76" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C8FFE9"/>
+      <stop offset="1" stop-color="#62D6AE"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="92" height="92" rx="25" fill="url(#bg)" stroke="#2A3A52" stroke-width="2"/>
+  <path d="M23 34.5 50 52l27-17.5v32.2c0 5-4 9-9 9H32c-5 0-9-4-9-9V34.5Z" fill="#0B1220" stroke="url(#mint)" stroke-width="5.5" stroke-linejoin="round"/>
+  <path d="m24 37 26 17 26-17" fill="none" stroke="url(#mint)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="m50 44 10 4.5v9c0 6-4.2 10.5-10 13-5.8-2.5-10-7-10-13v-9L50 44Z" fill="#05070C" stroke="#C8FFE9" stroke-width="3.5" stroke-linejoin="round"/>
+  <circle cx="50" cy="55" r="3.2" fill="#C8FFE9"/>
+  <path d="M50 58v5" stroke="#C8FFE9" stroke-width="3.2" stroke-linecap="round"/>
+</svg>

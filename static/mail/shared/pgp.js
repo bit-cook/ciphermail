@@ -56,7 +56,7 @@ export function kdfOk(kdf) {
   return false;
 }
 const NO_WASM =
-  'Your browser has WebAssembly switched off, and foldoy needs it to sign you in. In Tor Browser, set the security level to Standard.';
+  'Your browser has WebAssembly switched off, and CipherMail needs it to sign you in. In Tor Browser, set the security level to Standard.';
 async function masterKey(password, kdf) {
   if (!kdfOk(kdf)) throw new Error('weak-kdf');
   if (typeof WebAssembly !== 'object') throw new Error(NO_WASM);
@@ -117,7 +117,7 @@ async function gen(address) {
   return o.generateKey({
     type: 'ecc',
     curve: 'curve25519Legacy',
-    userIDs: address ? [{ email: address }] : [{ name: 'foldoy mail' }],
+    userIDs: address ? [{ email: address }] : [{ name: 'CipherMail Mail' }],
     format: 'object',
   });
 }
@@ -941,7 +941,7 @@ export async function keyFile(address) {
     blocks.push(
       `${k.alias || address}\n${(await o.encryptKey({ privateKey: await o.readPrivateKey({ binaryKey: k.priv.write() }), passphrase: code })).armor()}`,
     );
-  const txt = `foldoy mail keys\n${address}\nMade ${new Date().toISOString().slice(0, 10)}\n\nYour private keys (your address and each alias), encrypted with the passphrase shown when you downloaded this file.\nAny PGP app (gpg, Thunderbird) opens your mail with them. The passphrase is not in this file. Keep them apart.\n\n${blocks.join('\n\n')}\n`;
+  const txt = `CipherMail mail keys\n${address}\nMade ${new Date().toISOString().slice(0, 10)}\n\nYour private keys (your address and each alias), encrypted with the passphrase shown when you downloaded this file.\nAny PGP app (gpg, Thunderbird) opens your mail with them. The passphrase is not in this file. Keep them apart.\n\n${blocks.join('\n\n')}\n`;
   return { blob: new Blob([txt], { type: 'text/plain' }), code };
 }
 
@@ -1228,7 +1228,7 @@ export async function ppBackup(address, pkey) {
     blocks.push(
       `${k.alias || address}\n${(await o.encryptKey({ privateKey: await o.readPrivateKey({ binaryKey: k.priv.write() }), passphrase: pkey })).armor()}`,
     );
-  const txt = `foldoy privacy+ backup\n${address}\nMade ${new Date().toISOString().slice(0, 10)}\n\nYour private keys (your address and each alias), encrypted with your privacy+ key. Any PGP app opens them with that key.\nWe don't have this file or your privacy+ key, and can't reset either.\n\n${blocks.join('\n\n')}\n`;
+  const txt = `CipherMail privacy+ backup\n${address}\nMade ${new Date().toISOString().slice(0, 10)}\n\nYour private keys (your address and each alias), encrypted with your privacy+ key. Any PGP app opens them with that key.\nWe don't have this file or your privacy+ key, and can't reset either.\n\n${blocks.join('\n\n')}\n`;
   return new Blob([txt], { type: 'text/plain' });
 }
 

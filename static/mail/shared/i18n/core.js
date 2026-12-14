@@ -34,7 +34,7 @@ export function setLocale(value) {
     localStorage.setItem(STORAGE_KEY, next);
   } catch (_) {}
   const url = new URL(location.href);
-  if (url.searchParams.has('lang')) url.searchParams.set('lang', next);
+  url.searchParams.set('lang', next);
   location.assign(url.toString());
 }
 

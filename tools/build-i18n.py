@@ -560,6 +560,8 @@ MANUAL = {
     "Dark": "暗色",
 }
 
+MANUAL.update(json.loads((ROOT / "tools/i18n-extra.json").read_text(encoding="utf-8")))
+
 CODE_HINTS = re.compile(
     r"(?:&&|\|\||\?\.|=>|querySelector|classList|dataset|addEventListener|"
     r"\.getElementById|\.value\b|\.length\b|\.map\(|\.filter\(|\.join\(|"
@@ -651,12 +653,15 @@ def main() -> None:
     # Product-facing brand copy; protocol, domain and upstream attribution stay untouched.
     for source in list(merged):
         if "foldoy" in source.lower() and source not in MANUAL:
-            merged[source] = re.sub(r"foldoy(?!\+)", "CipherMail", merged[source], flags=re.I)
+            merged[source] = re.sub(r"foldoy", "CipherMail", merged[source], flags=re.I)
 
     en_lines = ["export default {"]
     zh_lines = ["export default {"]
     for key in sorted(merged, key=lambda value: (value.lower(), value)):
-        en_lines.append(f"  {json.dumps(key, ensure_ascii=False)}: {json.dumps(key, ensure_ascii=False)},")
+        en_value = key
+        if "foldoy" in key.lower() and key not in {"foldoy.com", "support@foldoy.com"}:
+            en_value = re.sub(r"foldoy", "CipherMail", key, flags=re.I)
+        en_lines.append(f"  {json.dumps(key, ensure_ascii=False)}: {json.dumps(en_value, ensure_ascii=False)},")
         zh_lines.append(f"  {json.dumps(key, ensure_ascii=False)}: {json.dumps(merged[key], ensure_ascii=False)},")
     en_lines.append("};")
     zh_lines.append("};")

@@ -131,7 +131,7 @@ const SEES_URL = location.hostname.startsWith('mail.')
   ? `${location.protocol}//${location.hostname.slice(5)}/what-we-can-see/`
   : '/what-we-can-see/';
 
-const PLAN = { free: 'Free', plus: 'foldoy+', polar: 'Polar', early: 'Early supporter' };
+const PLAN = { free: 'Free', plus: 'CipherMail+', polar: 'Polar', early: 'Early supporter' };
 
 const prefsHtml = () => `<div class="prefs">
   <button class="prefs-btn" type="button" data-ciphermail-prefs aria-haspopup="dialog" aria-expanded="false" aria-label="${tr('Language and appearance')}">
@@ -185,7 +185,10 @@ function meter() {
     const u = gb(st.used_bytes),
       q = gb(st.quota_bytes);
 
-    return u.slice(-2) === q.slice(-2) ? `${u.slice(0, -3)} of ${q}` : `${u} of ${q}`;
+    return tr('{used} of {total}', {
+      used: u.slice(-2) === q.slice(-2) ? u.slice(0, -3) : u,
+      total: q,
+    });
   })()}</span></div>`;
 }
 
@@ -363,7 +366,8 @@ const UNL = { aliases: 10000, domains: 100 };
 
 const unl = (n, kind) => n === UNL[kind];
 
-const ofLim = (used, lim, kind) => (unl(lim, kind) ? `${used}` : `${used} of ${lim}`);
+const ofLim = (used, lim, kind) =>
+  unl(lim, kind) ? `${used}` : tr('{used} of {limit}', { used, limit: lim });
 
 const LIFTS = {
   aliases: [
@@ -1691,7 +1695,7 @@ function renderRail() {
   $$('[data-act="compose"]').forEach(b => {
     b.disabled = pend;
 
-    b.title = pend ? 'Opens when your mailbox is ready' : 'Write (c)';
+    b.title = pend ? 'Opens when your mailbox is ready' : tr('Write (c)');
   });
 
   $('.rail-x').innerHTML = icon('close');
@@ -1744,7 +1748,7 @@ split.setAttribute('role', 'separator');
 
 split.setAttribute('aria-orientation', 'vertical');
 
-split.setAttribute('aria-label', 'Resize the list');
+split.setAttribute('aria-label', tr('Resize the list'));
 
 split.title = tr('Drag to resize. Double-click to reset.');
 
@@ -3453,11 +3457,13 @@ function rowActs(m) {
   const b = (k, label, ic) =>
     `<span class="ract" role="button" data-ract="${k}" data-id="${m.id}" aria-label="${label}">${icon(ic)}</span>`;
 
-  return `<span class="hacts">${S.folder !== 'archive' && S.folders.some(f => f.role === 'archive') ? b('archive', 'Archive (e)', 'archive') : ''}${
-    S.folder !== 'trash' ? b('trash', 'Delete (#)', 'trash') : ''
+  return `<span class="hacts">${S.folder !== 'archive' && S.folders.some(f => f.role === 'archive') ? b('archive', tr('Archive (e)'), 'archive') : ''}${
+    S.folder !== 'trash' ? b('trash', tr('Delete (#)'), 'trash') : ''
   }${
-    m.unread ? b('read', 'Mark read', 'mailopen') : b('unread', 'Mark unread (u)', 'mailclosed')
-  }${b(m.flagged ? 'unstar' : 'star', m.flagged ? 'Remove star (s)' : 'Star (s)', 'star')}</span>`;
+    m.unread
+      ? b('read', tr('Mark read'), 'mailopen')
+      : b('unread', tr('Mark unread (u)'), 'mailclosed')
+  }${b(m.flagged ? 'unstar' : 'star', m.flagged ? tr('Remove star (s)') : tr('Star (s)'), 'star')}</span>`;
 }
 
 list.addEventListener(
@@ -3516,19 +3522,19 @@ list.addEventListener('contextmenu', e => {
 
     `<div class="snz movemenu ctxmenu" role="menu" aria-label="${tr('Message')}">
 
-    ${it('open', 'Open', 'inbox', 'Enter')}${it('reply', 'Reply', 'reply', 'r')}${it('forward', 'Forward', 'forward', 'f')}
+    ${it('open', tr('Open'), 'inbox', 'Enter')}${it('reply', tr('Reply'), 'reply', 'r')}${it('forward', tr('Forward'), 'forward', 'f')}
 
     <span class="msep"></span>
 
     ${arch ? it('archive', 'Archive', 'archive', 'e') : ''}${it('trash', S.folder === 'trash' ? 'Delete for good' : 'Delete', 'trash', '#')}
 
-    ${m.unread ? it('read', 'Mark read', 'mailopen', 'u') : it('unread', 'Mark unread', 'mailclosed', 'u')}
+    ${m.unread ? it('read', tr('Mark read'), 'mailopen', 'u') : it('unread', tr('Mark unread'), 'mailclosed', 'u')}
 
     ${it(m.flagged ? 'unstar' : 'star', m.flagged ? 'Remove star' : 'Star', 'star', 's')}
 
     <span class="msep"></span>
 
-    ${it('move', 'Move to…', 'folder', 'v')}${S.folder === 'inbox' ? it('snooze', 'Snooze…', 'clock', 'b') : ''}${junk ? it('junk', 'Move to Junk', 'junk') : ''}
+    ${it('move', 'Move to…', 'folder', 'v')}${S.folder === 'inbox' ? it('snooze', 'Snooze…', 'clock', 'b') : ''}${junk ? it('junk', tr('Move to Junk'), 'junk') : ''}
 
   </div>`,
   );
@@ -4170,7 +4176,7 @@ function foldRail() {
 
   const b = $('.rail-fold');
 
-  if (b) b.setAttribute('aria-label', min ? 'Expand menu' : 'Collapse menu');
+  if (b) b.setAttribute('aria-label', min ? 'Expand menu' : tr('Collapse menu'));
 }
 
 railQ.addEventListener('change', () => {
@@ -4195,7 +4201,7 @@ function railOver(on) {
     b.setAttribute(
       'aria-label',
 
-      on ? 'Close menu' : app.classList.contains('rmin') ? 'Expand menu' : 'Collapse menu',
+      on ? 'Close menu' : app.classList.contains('rmin') ? 'Expand menu' : tr('Collapse menu'),
     );
 }
 
@@ -4388,11 +4394,11 @@ function emptyPane() {
 
   const word = S.me.threads
     ? total === 1
-      ? 'conversation'
-      : 'conversations'
+      ? tr('conversation')
+      : tr('conversations')
     : total === 1
-      ? 'message'
-      : 'messages';
+      ? tr('message')
+      : tr('messages');
 
   pane.innerHTML = `<div class="blank"><div class="glance nosel">
 
@@ -4837,7 +4843,9 @@ function renderReader(m) {
   const rec = [...(m.to || []), ...(m.cc || [])];
 
   const toLine = rec.length
-    ? `to ${rec.map(p => (mine(p.addr) ? 'me' : nameOf(p))).join(', ')}`
+    ? tr('to {recipients}', {
+        recipients: rec.map(p => (mine(p.addr) ? tr('me') : nameOf(p))).join(', '),
+      })
     : '';
 
   const files = (m.attachments || []).map((a, i) => ({ a, i })).filter(x => !shownInline(m, x.a));
@@ -4931,7 +4939,7 @@ function renderReader(m) {
 
         ${
           n >= 0
-            ? `<span class="pos">${n + 1} of ${S.items.length}</span>
+            ? `<span class="pos">${tr('{current} of {total}', { current: n + 1, total: S.items.length })}</span>
 
         <button class="iconbtn" type="button" data-act="prev" title="${tr('Newer (k)')}" aria-label="${tr('Newer message')}" ${n <= 0 ? 'disabled' : ''}>${icon('back')}</button>
 
@@ -5066,11 +5074,11 @@ function renderReader(m) {
             ? `<button class="pill light md" type="button" data-act="editdraft">${tr('Edit draft')}</button>`
             : `
 
-        <button class="pill ${phone() ? 'light' : 'soft'} md" type="button" data-act="reply">${icon('reply')}Reply</button>
+        <button class="pill ${phone() ? 'light' : 'soft'} md" type="button" data-act="reply">${icon('reply')}${tr('Reply')}</button>
 
-        ${m.to.length + (m.cc?.length || 0) > 1 ? `<button class="pill ${phone() ? 'soft' : 'ghost'} md" type="button" data-act="replyall">${icon('replyall')}Reply all</button>` : ''}
+        ${m.to.length + (m.cc?.length || 0) > 1 ? `<button class="pill ${phone() ? 'soft' : 'ghost'} md" type="button" data-act="replyall">${icon('replyall')}${tr('Reply all')}</button>` : ''}
 
-        <button class="pill ${phone() ? 'soft' : 'ghost'} md" type="button" data-act="forward">${icon('forward')}Forward</button>`
+        <button class="pill ${phone() ? 'soft' : 'ghost'} md" type="button" data-act="forward">${icon('forward')}${tr('Forward')}</button>`
         }
 
       </div>
@@ -5291,7 +5299,11 @@ function cards(xs) {
 const toLineOf = r => {
   const rec = [...(r.to || []), ...(r.cc || [])];
 
-  return rec.length ? `to ${rec.map(p => (mine(p.addr) ? 'me' : nameOf(p))).join(', ')}` : '';
+  return rec.length
+    ? tr('to {recipients}', {
+        recipients: rec.map(p => (mine(p.addr) ? tr('me') : nameOf(p))).join(', '),
+      })
+    : '';
 };
 
 async function openCard(id) {
@@ -5637,7 +5649,7 @@ async function previewFile(m, i) {
 
     v.setAttribute('aria-label', x.name);
 
-    v.innerHTML = `<div class="v-bar"><span class="v-name">${esc(x.name)}</span><span class="v-size">${size(x.size)}</span>${pics.length > 1 ? `<span class="v-count">${at + 1} of ${pics.length}</span>` : ''}<span class="sp"></span>
+    v.innerHTML = `<div class="v-bar"><span class="v-name">${esc(x.name)}</span><span class="v-size">${size(x.size)}</span>${pics.length > 1 ? `<span class="v-count">${tr('{current} of {total}', { current: at + 1, total: pics.length })}</span>` : ''}<span class="sp"></span>
 
       <button class="iconbtn" type="button" data-v="dl" aria-label="${tr('Download {name}', { name: esc(x.name) })}">${icon('down')}</button><button class="iconbtn" type="button" data-v="x" aria-label="${tr('Close (Esc)')}">${icon('close')}</button></div>
 
@@ -6379,7 +6391,7 @@ const sendWait = () =>
   S.me.sending?.hold
     ? S.me.sending.applied
       ? 'Your application to send is waiting for review.'
-      : 'New accounts made over a VPN or Tor are reviewed before they can send.'
+      : tr('New accounts made over a VPN or Tor are reviewed before they can send.')
     : tr('Sending opens on {v0}, or now with the ${v1} unlock.', {
         v0: dayMonth(S.me.send_opens),
         v1: Number(S.me.sending?.unlock_price || 5).toFixed(0),
@@ -6435,7 +6447,7 @@ function sendingGroup(limitNote = '') {
 
     <li class="wide"><span class="k">${s.suspended ? tr('Paused') : tr('Today')}<small>${esc(s.suspended ? 'We are looking at unusual activity. Write to support@foldoy.com.' : tierLine)}</small></span>
 
-      <span class="val">${s.recipients ? `<b>${Math.round(s.recipients_used)} of ${s.recipients} recipients</b>` : ''}</span></li>
+      <span class="val">${s.recipients ? `<b>${tr('{used} of {total} recipients', { used: Math.round(s.recipients_used), total: s.recipients })}</b>` : ''}</span></li>
 
     ${limitNote ? `<li class="impnote">${limitNote}</li>` : ''}
 
@@ -6487,7 +6499,7 @@ function showPending() {
         S.me.waiting_for === 'plan'
           ? `<h2>${tr('Your mailbox opens with foldoy+.')}</h2>
 
-      <p><b>${esc(S.me.address)}</b> is held for you. @${esc(S.me.address.split('@')[1])} mailboxes come with foldoy+.</p>
+      <p><b>${esc(S.me.address)}</b> ${tr('is held for you.')} @${esc(S.me.address.split('@')[1])} ${tr('mailboxes come with CipherMail+.')}</p>
 
       <div class="acts"><a class="pill light md" href="${PLANS_URL}">${tr('Get foldoy+')}</a><a class="pill soft md" href="#/settings">${tr('Settings')}</a></div>`
           : `<h2>${tr('Your mailbox is being set up.')}</h2>
@@ -6756,15 +6768,15 @@ async function showCompose() {
   if (!phone() && !list.querySelector('.rows[data-k]')) await showMail({ folder: S.folder });
 
   const title = {
-    reply: 'Reply',
+    reply: tr('Reply'),
 
-    replyall: 'Reply all',
+    replyall: tr('Reply all'),
 
-    forward: 'Forward',
+    forward: tr('Forward'),
 
     draft: 'Draft',
 
-    new: 'New message',
+    new: tr('New message'),
   }[c.mode];
 
   const inline =
@@ -9579,7 +9591,7 @@ async function composeAlias() {
 
       domain,
 
-      note: to ? tr('For {v0}', { v0: to }) : 'Made while writing',
+      note: to ? tr('For {v0}', { v0: to }) : tr('Made while writing'),
     });
 
     S.me = await api.session();
@@ -10657,7 +10669,7 @@ function loadingView(view, title, depth) {
 
   list.innerHTML = `<div class="lh"><button class="menu-btn" type="button" data-act="rail" aria-label="${tr('Folders and settings')}">${icon('menu')}</button><h1>${title}</h1></div>
 
-    ${al && lim ? `<p class="lsub"><b>${S.me.alias_count ?? ''}</b>${unl(lim, 'aliases') ? '' : ` of ${lim}`} on ${PLAN[S.me.plan] || ''}</p>` : ''}
+    ${al && lim ? `<p class="lsub"><b>${S.me.alias_count ?? ''}</b>${unl(lim, 'aliases') ? '' : ` ${tr('of {limit} on {plan}', { limit: lim, plan: PLAN[S.me.plan] || '' })}`}</p>` : ''}
 
     <div class="rows" aria-busy="true" aria-label="${tr('Loading')}">${al ? two(Math.min(S.me?.alias_count || 4, 8)) : bars(8, [46, 34, 52, 30, 44, 58, 38, 48])}</div>`;
 
@@ -10679,7 +10691,7 @@ function aliasSub() {
       if ($('#alsub')) $('#alsub').innerHTML = aliasSub();
     });
 
-  return `<b>${used}</b>${unl(lim, 'aliases') ? '' : ` of ${lim}`} on ${PLAN[S.me.plan]}${S.me.plan === 'free' ? '. They receive mail only and stay yours: turn one off, not delete.' : ''}${more ? ` <a class="more" href="${PLANS_URL}">${tr('See plans')}</a>` : ''}`;
+  return `<b>${used}</b>${unl(lim, 'aliases') ? '' : ` ${tr('of {limit} on {plan}', { limit: lim, plan: PLAN[S.me.plan] })}`}${S.me.plan === 'free' ? tr('. They receive mail only and stay yours: turn one off, not delete.') : ''}${more ? ` <a class="more" href="${PLANS_URL}">${tr('See plans')}</a>` : ''}`;
 }
 
 function drawAliases(id) {
@@ -10697,7 +10709,7 @@ function drawAliases(id) {
 
       <h1>${tr('Aliases')}</h1><span class="sp"></span>
 
-      ${lim ? `<a class="pill light sm" href="#/aliases/new" ${full ? 'aria-disabled="true"' : ''}>${icon('plus')}New</a>` : ''}
+      ${lim ? `<a class="pill light sm" href="#/aliases/new" ${full ? 'aria-disabled="true"' : ''}>${icon('plus')}${tr('New')}</a>` : ''}
 
     </div>
 
@@ -10780,7 +10792,7 @@ async function aliasDetail(a) {
 
       <div class="u-mt32 a-h"><h2 id="ah" tabindex="-1">${esc(a.address)}</h2><button class="iconbtn" type="button" data-copy="${esc(a.address)}" title="${tr('Copy address')}" aria-label="${tr('Copy address')}">${icon('copy')}</button></div>
 
-      <p class="a-facts"><span class="${a.held ? 'warn' : a.active ? 'on' : ''}">${a.held ? tr('Paused') : a.active ? tr('Receiving') : tr('Killed')}</span><span>Made ${new Date(a.created).toLocaleDateString(localeTag(), { day: 'numeric', month: 'short', year: 'numeric' })}</span><span id="recvn" hidden></span></p>
+      <p class="a-facts"><span class="${a.held ? 'warn' : a.active ? 'on' : ''}">${a.held ? tr('Paused') : a.active ? tr('Receiving') : tr('Killed')}</span><span>${tr('Made {date}', { date: new Date(a.created).toLocaleDateString(localeTag(), { day: 'numeric', month: 'short', year: 'numeric' }) })}</span><span id="recvn" hidden></span></p>
 
       <div class="a-note"><label class="label" for="anote">${tr('Note')}</label><div class="field"><input id="anote" value="${esc(a.note)}" placeholder="${tr("What it's for")}" maxlength="80"></div></div>
 
@@ -10994,7 +11006,9 @@ function newAlias() {
 
     .map(d => ({ d, plan: '' }))
 
-    .concat(paying ? [] : PLUS_DOMAINS.map(d => ({ d, plan: 'foldoy+', off: true, lock: true })));
+    .concat(
+      paying ? [] : PLUS_DOMAINS.map(d => ({ d, plan: 'CipherMail+', off: true, lock: true })),
+    );
 
   const used = new Set(S.aliases.map(a => (a.address || '').split('@')[1]));
 
@@ -11362,7 +11376,7 @@ function searchIndexRow(row, btn) {
         ? 'With privacy+ on, search reads each message as it looks.'
         : S.me.key?.own
           ? 'With your own key, search reads each message as it looks.'
-          : 'Search reads each message as it looks.',
+          : tr('Search reads each message as it looks.'),
     );
   }
 
@@ -11480,7 +11494,7 @@ function drawSettings(sec) {
 
     ['export', 'Export mail'],
 
-    ...(installed() ? [] : [['install', 'Install foldoy']]),
+    ...(installed() ? [] : [['install', tr('Install foldoy')]]),
 
     ['appearance', 'Appearance'],
 
@@ -11547,9 +11561,13 @@ function drawSettings(sec) {
 
     if (S.me.plan === 'free') return '';
 
-    if (d?.lifetime) return 'paid once, for life';
+    if (d?.lifetime) return tr('paid once, for life');
 
-    if (d?.price_usd && d.period) return `${usd(d.price_usd).replace(/\.00$/, '')} a ${d.period}`;
+    if (d?.price_usd && d.period)
+      return tr('{price} a {period}', {
+        price: usd(d.price_usd).replace(/\.00$/, ''),
+        period: tr(d.period),
+      });
 
     const p = (needPlans(again) || []).find(x => x.id === S.me.plan);
 
@@ -11773,7 +11791,7 @@ function drawSettings(sec) {
           .map(v => {
             const on = (S.me.undo_seconds ?? 10) === v;
 
-            return `<button class="swatch plainsw" type="button" role="radio" aria-checked="${on}" data-set="undo-${v}">${v ? `${v} seconds` : tr('Off')}</button>`;
+            return `<button class="swatch plainsw" type="button" role="radio" aria-checked="${on}" data-set="undo-${v}">${v ? tr('{count} seconds', { count: v }) : tr('Off')}</button>`;
           })
 
           .join('')}</div>`,
@@ -11782,7 +11800,7 @@ function drawSettings(sec) {
       ${group(
         'h-img',
 
-        'Images',
+        tr('Images'),
 
         `<ul class="kv"><li class="wide"><span class="k" id="imglab">${tr('Load images from the web')}<small id="imgd">${tr('Through foldoy, so senders never see your IP address. Off: each message asks first.')}</small></span>
 
@@ -11794,7 +11812,7 @@ function drawSettings(sec) {
       ${group(
         'h-conv',
 
-        'Conversations',
+        tr('Conversations'),
 
         `<ul class="kv"><li class="wide"><span class="k" id="convlab">${tr('Group conversations')}</span>
 
@@ -11806,7 +11824,7 @@ function drawSettings(sec) {
       ${group(
         'h-news',
 
-        'From foldoy',
+        tr('From foldoy'),
 
         `<ul class="kv"><li class="wide"><span class="k" id="newslab">${tr('News from foldoy')}<small id="newsd">${tr('What is new, and ways to help. Messages about your account, security and payments always arrive.')}</small></span>
 
@@ -11859,7 +11877,7 @@ function drawSettings(sec) {
       ${group(
         'h-rules',
 
-        'Rules',
+        tr('Rules'),
 
         `<ul class="kv">${(S.rulesList || []).map(r => row(`<span class="rule-s">${ruleSays(r)}</span>`, '', `<button class="pill line sm" type="button" data-rdel="${esc(r.id)}">${tr('Delete')}</button>`)).join('')}
 
@@ -11869,19 +11887,19 @@ function drawSettings(sec) {
 
             <label class="sr" for="rvalue">${tr('Address')}</label><input id="rvalue" maxlength="254" placeholder="${tr('an address or @domain')}">
 
-            <label class="sr" for="raction">${tr('Then')}</label><select id="raction">${[['move:archive', 'Move to Archive'], ...ownF.map(f => [`move:${f.id}`, tr('Move to {v0}', { v0: f.name })]), ['move:junk', 'Move to Junk'], ['move:trash', 'Move to Trash'], ['star', 'Star it'], ['read', 'Mark it read']].map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select>
+            <label class="sr" for="raction">${tr('Then')}</label><select id="raction">${[['move:archive', tr('Move to Archive')], ...ownF.map(f => [`move:${f.id}`, tr('Move to {v0}', { v0: f.name })]), ['move:junk', tr('Move to Junk')], ['move:trash', tr('Move to Trash')], ['star', tr('Star it')], ['read', tr('Mark it read')]].map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select>
 
             <button class="pill line sm" type="submit">${tr('Add')}</button>
 
           </form></li></ul><p class="say bad" id="rerr" aria-live="assertive"></p>`,
 
-        { lede: 'For new mail in your inbox.' },
+        { lede: tr('For new mail in your inbox.') },
       )}
 
       ${group(
         'h-ar',
 
-        'Auto-reply',
+        tr('Auto-reply'),
 
         `<form class="form arf" id="arf" novalidate>
 
@@ -11899,13 +11917,13 @@ function drawSettings(sec) {
 
         </form>`,
 
-        { lede: 'This reply is not encrypted, because our server sends it for you.' },
+        { lede: tr('This reply is not encrypted, because our server sends it for you.') },
       )}
 
       ${group(
         'h-note',
 
-        'Notifications',
+        tr('Notifications'),
 
         `<ul class="kv">${row(
           tr('On this device'),
@@ -11922,7 +11940,7 @@ function drawSettings(sec) {
             ? btn('notify', notifyOn() ? tr('Turn off') : tr('Turn on'))
             : '',
 
-          'While foldoy is open in the background.',
+          tr('While foldoy is open in the background.'),
         )}</ul>`,
       )}
 
@@ -11931,7 +11949,7 @@ function drawSettings(sec) {
       ${group(
         'h-block',
 
-        'Blocked senders',
+        tr('Blocked senders'),
 
         S.blockedList?.length
           ? `<ul class="kv">${S.blockedList.map(b => row(`<b class="strong long">${esc(b.address)}</b>`, '', `<button class="pill line sm" type="button" data-unblock="${esc(b.id)}">${tr('Unblock')}</button>`)).join('')}</ul>`
@@ -11941,7 +11959,7 @@ function drawSettings(sec) {
           lede: S.blockedList
             ? S.blockedList.length
               ? 'Their mail goes to Junk.'
-              : 'No one. Block a sender from any message they sent.'
+              : tr('No one. Block a sender from any message they sent.')
             : '',
         },
       )}`,
@@ -11969,7 +11987,7 @@ function drawSettings(sec) {
 
           ${row(tr('From'), `<b>${esc(job.host)}</b>`)}
 
-          ${row(tr('Folders'), `<b>${job.folders_total ? `${num(job.folders_done)} of ${num(job.folders_total)}` : running ? 'Looking' : '0'}</b>`, '', running && job.folder ? tr('Now copying {v0}', { v0: esc(job.folder) }) : '')}
+          ${row(tr('Folders'), `<b>${job.folders_total ? `${tr('{done} of {total}', { done: num(job.folders_done), total: num(job.folders_total) })}` : running ? tr('Looking') : '0'}</b>`, '', running && job.folder ? tr('Now copying {v0}', { v0: esc(job.folder) }) : '')}
 
           ${row('Messages copied', `<b class="strong">${num(job.copied)}</b>`)}
 
@@ -11988,7 +12006,7 @@ function drawSettings(sec) {
           : `${group(
               'h-impfrom',
 
-              'Import from',
+              tr('Import from'),
 
               `<div class="swatches" role="radiogroup" aria-labelledby="h-impfrom">
 
@@ -11996,7 +12014,7 @@ function drawSettings(sec) {
 
           <button class="swatch plainsw" type="button" role="radio" aria-checked="${!gm}" data-set="imp-other">${tr('Another provider')}</button></div>`,
 
-              { lede: 'Mail already here is skipped.' },
+              { lede: tr('Mail already here is skipped.') },
             )}
 
       ${group(
@@ -12010,7 +12028,7 @@ function drawSettings(sec) {
             gm
               ? `<div class="step"><span class="n" aria-hidden="true">1</span><div><h4>${tr('Turn on 2-Step Verification')}</h4>
 
-              <p class="t">Google makes app passwords only for accounts with it on. ${ext('https://myaccount.google.com/signinoptions/twosv', 'Open 2-Step Verification')}</p></div></div>
+              <p class="t">${tr('Google makes app passwords only for accounts with it on.')} ${ext('https://myaccount.google.com/signinoptions/twosv', tr('Open 2-Step Verification'))}</p></div></div>
 
             <div class="step"><span class="n" aria-hidden="true">2</span><div><h4>${tr('Make an app password')}</h4>
 
@@ -12067,13 +12085,13 @@ function drawSettings(sec) {
 
               <li>${tr('In Gmail on a computer, open Settings (the gear) and press')}<b>${tr('See all settings')}</b>.</li>
 
-              <li>${tr('Open')}<b>${tr('Forwarding and POP/IMAP')}</b> and press <b>${tr('Add a forwarding address')}</b>.</li>
+              <li>${tr('Open')}<b>${tr('Forwarding and POP/IMAP')}</b> ${tr('and press')} <b>${tr('Add a forwarding address')}</b>.</li>
 
-              <li>${tr('Type')}<b>${esc(myAddr)}</b>, then press <b>${tr('Next')}</b>, <b>${tr('Proceed')}</b> and <b>${tr('OK')}</b>.</li>
+              <li>${tr('Type')}<b>${esc(myAddr)}</b>, ${tr('then press')} <b>${tr('Next')}</b>, <b>${tr('Proceed')}</b> ${tr('and')} <b>${tr('OK')}</b>.</li>
 
               <li>${tr('Gmail sends a confirmation code to your foldoy inbox. Open it here and click its link, or type the code into Gmail.')}</li>
 
-              <li>${tr('Back in Gmail, reload the page, choose')}<b>${tr('Forward a copy of incoming mail to')}</b> your foldoy address, and press <b>${tr('Save Changes')}</b>.</li>
+              <li>${tr('Back in Gmail, reload the page, choose')}<b>${tr('Forward a copy of incoming mail to')}</b> ${tr('your foldoy address, and press')} <b>${tr('Save Changes')}</b>.</li>
 
             </ol>
 
@@ -12083,7 +12101,7 @@ function drawSettings(sec) {
 
             ${
               movingStep(myAddr) ??
-              `<p class="t">Change the email address on each to ${esc(myAddr)}. ${S.swDone ? `${S.swDone.length} of ${SWITCH_ITEMS.length} done.` : ''}</p>
+              `<p class="t">Change the email address on each to ${esc(myAddr)}. ${S.swDone ? `${tr('{done} of {total} done.', { done: S.swDone.length, total: SWITCH_ITEMS.length })}` : ''}</p>
 
             <ul class="swl">${SWITCH_ITEMS.map(([k, n]) => `<li><label><input type="checkbox" data-sw="${k}" ${S.swDone?.includes(k) ? 'checked' : ''} ${S.swDone ? '' : 'disabled'}><span>${n}</span></label></li>`).join('')}</ul>`
             }</div></div>
@@ -12133,7 +12151,7 @@ function drawSettings(sec) {
 
     account: () => `
 
-      ${group('h-name', tr('Your name'), `<ul class="kv">${row(tr('Your name'), '', `<form class="dname" id="dnamef"><div class="field"><input id="dname" maxlength="64" autocomplete="name" value="${esc(S.me.display || '')}" placeholder="${esc((S.me.address || '').split('@')[0])}" aria-labelledby="h-name"></div><button class="pill sm" type="submit" hidden>${tr('Save')}</button></form>`, 'Shown on mail you send.', 'nmrow')}</ul>`, { join: true })}
+      ${group('h-name', tr('Your name'), `<ul class="kv">${row(tr('Your name'), '', `<form class="dname" id="dnamef"><div class="field"><input id="dname" maxlength="64" autocomplete="name" value="${esc(S.me.display || '')}" placeholder="${esc((S.me.address || '').split('@')[0])}" aria-labelledby="h-name"></div><button class="pill sm" type="submit" hidden>${tr('Save')}</button></form>`, tr('Shown on mail you send.'), 'nmrow')}</ul>`, { join: true })}
 
       ${group('h-acc', tr('Address'), `<ul class="kv">${row(tr('Address'), `<b class="strong long">${esc(S.me.address)}</b>`, `<button class="pill line sm" type="button" data-copy="${esc(S.me.address)}">${tr('Copy')}</button>`)}</ul>`, { join: true })}
 
@@ -12156,7 +12174,7 @@ function drawSettings(sec) {
             rec.address
               ? rc?.set
                 ? 'A reset by email makes a new key. Older mail opens again with your recovery code.'
-                : 'A reset by email makes a new key.'
+                : tr('A reset by email makes a new key.')
               : rc?.set
                 ? 'Without one, a forgotten password can be reset only with your recovery code.'
                 : "Without one, a forgotten password can't be reset.",
@@ -12172,7 +12190,7 @@ function drawSettings(sec) {
 
         <form class="form" id="recf" novalidate>
 
-          ${setMode === 'rec' ? `<label class="label" for="recin">${rec.address ? 'New recovery email' : tr('Recovery email')}</label><div class="field"><input id="recin" type="email" autocomplete="email" autocapitalize="none" value="${esc(rec.address || '')}"></div>` : ''}
+          ${setMode === 'rec' ? `<label class="label" for="recin">${rec.address ? tr('New recovery email') : tr('Recovery email')}</label><div class="field"><input id="recin" type="email" autocomplete="email" autocapitalize="none" value="${esc(rec.address || '')}"></div>` : ''}
 
           ${setMode === 'rec-rm' ? `<p class="t">${tr('Password reset by email stops working.')}</p>` : ''}
 
@@ -12207,7 +12225,7 @@ function drawSettings(sec) {
 
         <div class="box"><ul class="kv">
 
-          ${row(tr('Delete account'), '', btn('del', tr('Delete account'), 'danger'), 'Your mail, address, aliases and keys are erased for good.')}
+          ${row(tr('Delete account'), '', btn('del', tr('Delete account'), 'danger'), tr('Your mail, address, aliases and keys are erased for good.'))}
 
         </ul></div>
 
@@ -12302,7 +12320,7 @@ function drawSettings(sec) {
             '',
           )}
 
-          ${tfs.enabled ? row(tr('Backup codes'), `<b>${tfs.recovery_left} unused</b>`, setMode === 'tf-new' ? '' : btn('tf-new', 'New codes')) : ''}
+          ${tfs.enabled ? row(tr('Backup codes'), `<b>${tfs.recovery_left} unused</b>`, setMode === 'tf-new' ? '' : btn('tf-new', tr('New codes'))) : ''}
 
         </ul>
 
@@ -12395,11 +12413,11 @@ function drawSettings(sec) {
 
             setMode === 'rc' || freshRC
               ? ''
-              : btn('rc', rc.set ? 'New code' : 'Make a code', rc.set ? 'line' : 'light'),
+              : btn('rc', rc.set ? tr('New code') : tr('Make a code'), rc.set ? 'line' : 'light'),
 
             pp.on
               ? 'While privacy+ is on, it changes your password only.'
-              : 'Resets your password and keeps all your mail.',
+              : tr('Resets your password and keeps all your mail.'),
           )}
 
           ${older ? row(tr('Older mail'), `<b>${tr('Encrypted')}</b>`, setMode === 'rc-unlock' ? '' : btn('rc-unlock', tr('Unlock')), 'From before your reset by email. Your recovery code opens it.') : ''}
@@ -12486,11 +12504,16 @@ function drawSettings(sec) {
 
               esc(
                 [
-                  x.country,
+                  tr(x.country),
 
-                  `since ${new Date(x.since).toLocaleDateString(localeTag(), { day: 'numeric', month: 'short' })}`,
+                  tr('since {date}', {
+                    date: new Date(x.since).toLocaleDateString(localeTag(), {
+                      day: 'numeric',
+                      month: 'short',
+                    }),
+                  }),
 
-                  x.current ? '' : `last seen ${when(x.seen)}`,
+                  x.current ? '' : tr('last seen {date}', { date: when(x.seen) }),
                 ]
 
                   .filter(Boolean)
@@ -12546,11 +12569,11 @@ function drawSettings(sec) {
               ? `${row(tr('Your own key'), '<b class="fp" id="fp"></b>', setMode === 'key-here' ? '' : btn('key-here', 'Switch back'), 'Mail to you is encrypted to your own public key.')}
 
             ${row(tr('This tab'), pgp.ownLoaded() ? `<b class="mint">${tr('Loaded')}</b>` : `<b>${tr('Not loaded')}</b>`, pgp.ownLoaded() ? `<button class="pill line sm" type="button" data-act="lock">${tr('Unload')}</button>` : '')}`
-              : `${row(tr('Your public key'), '', btn('pubfile', tr('Download')), 'Share it freely.')}
+              : `${row(tr('Your public key'), '', btn('pubfile', tr('Download')), tr('Share it freely.'))}
 
-            ${row(tr('Your private key'), '', btn('keyfile', tr('Download')), 'Never share it. Encrypted with a passphrase we show you once.')}
+            ${row(tr('Your private key'), '', btn('keyfile', tr('Download')), tr('Never share it. Encrypted with a passphrase we show you once.'))}
 
-            ${row('Use your own PGP key', '', setMode === 'pp-own' ? '' : btn('pp-own', 'Use it'), 'Mail to you is then encrypted to a public key you already have.')}`
+            ${row(tr('Use your own PGP key'), '', setMode === 'pp-own' ? '' : btn('pp-own', tr('Use it')), tr('Mail to you is then encrypted to a public key you already have.'))}`
           }
 
         </ul>
@@ -12607,7 +12630,7 @@ function drawSettings(sec) {
             : ''
         }`,
 
-        { sr: true, lede: 'For people who also use PGP in other apps.' },
+        { sr: true, lede: tr('For people who also use PGP in other apps.') },
       )}
 
       `,
@@ -12621,7 +12644,7 @@ function drawSettings(sec) {
 
         `<ul class="kv">
 
-          <li class="wide pprow"><span class="k"><span id="pplab">privacy+ is ${pp.on ? 'on' : 'off'}</span><small id="ppd">${pp.on ? "Your mail opens only with the privacy+ key you set. We can't reset it." : 'Your mail is encrypted by default. With privacy+, you set the key yourself, and only that key opens it.'}</small></span>
+          <li class="wide pprow"><span class="k"><span id="pplab">${pp.on ? tr('privacy+ is on') : tr('privacy+ is off')}</span><small id="ppd">${pp.on ? tr("Your mail opens only with the privacy+ key you set. We can't reset it.") : tr('Your mail is encrypted by default. With privacy+, you set the key yourself, and only that key opens it.')}</small></span>
 
             <span class="val"><button class="sw" type="button" role="switch" aria-checked="${!!pp.on}" aria-labelledby="pplab" aria-describedby="ppd" data-set="${pp.on ? 'pp-off' : 'pp-on'}"></button></span></li>
 
@@ -12697,7 +12720,7 @@ function drawSettings(sec) {
       ${group(
         'h-sees',
 
-        'What our server sees',
+        tr('What our server sees'),
 
         `<ul class="kv">
 
@@ -12731,7 +12754,7 @@ function drawSettings(sec) {
 
           ${S.me.plan_detail?.ends_at ? row('Ends', `<b class="warn">${dayMonth(S.me.plan_detail.ends_at)}</b>`, `<button class="pill light sm" type="button" data-set="plan-resume">${tr('Keep my plan')}</button>`) : ''}
 
-          ${S.me.plan_detail?.renews_at && S.me.plan !== 'free' && !S.me.plan_detail?.ends_at && !S.me.plan_detail?.lifetime ? row('Renews', `<b>${dayMonth(S.me.plan_detail.renews_at)}</b>`, card && setMode !== 'plan-cancel' ? `<button class="pill line sm" type="button" data-set="plan-cancel">${tr('Cancel')}</button>` : '') : ''}
+          ${S.me.plan_detail?.renews_at && S.me.plan !== 'free' && !S.me.plan_detail?.ends_at && !S.me.plan_detail?.lifetime ? row(tr('Renews'), `<b>${dayMonth(S.me.plan_detail.renews_at)}</b>`, card && setMode !== 'plan-cancel' ? `<button class="pill line sm" type="button" data-set="plan-cancel">${tr('Cancel')}</button>` : '') : ''}
 
           ${card && setMode === 'plan-cancel' && !S.me.plan_detail?.ends_at ? `<li class="kv-form"><p class="plain">Your card won't be charged again. ${PLAN[S.me.plan]} stays until ${dayMonth(S.me.plan_detail.renews_at)}, then the account moves to Free.</p><div class="acts"><button class="pill danger md" type="button" data-set="plan-cancel-ok">${tr('Cancel plan')}</button><button class="pill line md" type="button" data-set="">${tr('Keep it')}</button></div></li>` : ''}
 
@@ -12751,7 +12774,7 @@ function drawSettings(sec) {
           ? group(
               'h-act',
 
-              'Balance activity',
+              tr('Balance activity'),
 
               `<ul class="kv act">
 
@@ -12839,11 +12862,11 @@ function drawSettings(sec) {
           ? group(
               'h-inv',
 
-              'Invites',
+              tr('Invites'),
 
               `<ul class="kv">
 
-          ${row(tr('Invite a friend'), `<b>${S.me.invites_left ? '1 this month' : tr('Used this month')}</b>`, S.me.invites_left ? btn('invite', tr('Make a link')) : '', 'Their free account can send from day one. If it is suspended for abuse in its first 90 days, your invites pause.')}
+          ${row(tr('Invite a friend'), `<b>${S.me.invites_left ? '1 this month' : tr('Used this month')}</b>`, S.me.invites_left ? btn('invite', tr('Make a link')) : '', tr('Their free account can send from day one. If it is suspended for abuse in its first 90 days, your invites pause.'))}
 
           ${(S.invites || [])
 
@@ -12893,7 +12916,7 @@ function drawSettings(sec) {
 
           ${S.me.primary_address ? row(tr('Your @demo.email address'), `<b class="strong long">${esc(S.me.primary_address)}</b>`, `<button class="pill line sm" type="button" data-copy="${esc(S.me.primary_address)}">${tr('Copy')}</button>`) : ''}
 
-          ${S.me.can_claim_address && setMode !== 'claim' ? row(tr('Your @demo.email address'), '', btn('claim', 'Claim', 'light'), tr('Comes with {v0}. {v1} keeps working.', { v0: PLAN[S.me.plan], v1: esc(S.me.address) })) : ''}
+          ${S.me.can_claim_address && setMode !== 'claim' ? row(tr('Your @demo.email address'), btn('claim', 'Claim', 'light'), tr('Comes with {v0}. {v1} keeps working.', { v0: PLAN[S.me.plan], v1: esc(S.me.address) })) : ''}
 
           ${row(tr('Your address'), `<b class="strong long">${esc(S.me.address)}</b>`, `<button class="pill line sm" type="button" data-copy="${esc(S.me.address)}">${tr('Copy')}</button>`)}
 
@@ -12943,7 +12966,9 @@ function drawSettings(sec) {
             : ''
         }`,
 
-              { lede: `${extras.length} of ${S.me.address_limit} on ${PLAN[S.me.plan]}.` },
+              {
+                lede: `${tr('{used} of {limit} on {plan}.', { used: extras.length, limit: S.me.address_limit, plan: PLAN[S.me.plan] })}`,
+              },
             )}
 
         ${extras.some(a => a.held) ? held : ''}
@@ -13021,9 +13046,9 @@ function drawSettings(sec) {
               ${d.records
 
                 .map(
-                  x => `<div role="row"><span role="cell">${esc(x.type)}</span><span role="cell" class="dhost">${cell(x.name, 'Copy the name')}</span>
+                  x => `<div role="row"><span role="cell">${esc(x.type)}</span><span role="cell" class="dhost">${cell(x.name, tr('Copy the name'))}</span>
 
-                <span role="cell" class="dv">${x.value ? cell(x.copy, 'Copy the value', x.type === 'MX' ? `<span class="dpri">Priority ${x.priority}</span>` : '') : `<span class="mute2">${tr('Made when the mail server is set up')}</span>`}</span>
+                <span role="cell" class="dv">${x.value ? cell(x.copy, tr('Copy the value'), x.type === 'MX' ? `<span class="dpri">${tr('Priority {priority}', { priority: x.priority })}</span>` : '') : `<span class="mute2">${tr('Made when the mail server is set up')}</span>`}</span>
 
                 <span role="cell" class="ok ${x.state === 'found' ? 'good' : x.state === 'missing' || x.state === 'wrong' ? 'bad' : ''}">${DSTATE[x.state] || ''}</span>
 
@@ -13036,7 +13061,7 @@ function drawSettings(sec) {
 
             </div>
 
-            <p class="t u-mt8">${d.checked_at ? `${right(d)} of ${need(d).length} records right. Checked ${when(new Date(d.checked_at * 1000).toISOString())}.` : tr('Not checked yet.')} New records can take a few hours to show.</p>
+            <p class="t u-mt8">${d.checked_at ? `${tr('{right} of {total} records right. Checked {time}.', { right: right(d), total: need(d).length, time: when(new Date(d.checked_at * 1000).toISOString()) })}` : tr('Not checked yet.')} New records can take a few hours to show.</p>
 
             ${domNote ? `<p class="say bad">${esc(domNote)}</p>` : ''}
 
@@ -13099,7 +13124,11 @@ function drawSettings(sec) {
         {
           sr: true,
 
-          lede: `${ofLim(doms.length, S.me.domain_limit, 'domains')} on ${PLAN[S.me.plan]}.`,
+          lede: tr('{used} of {limit} on {plan}.', {
+            used: doms.length,
+            limit: S.me.domain_limit,
+            plan: PLAN[S.me.plan],
+          }),
         },
       )}
 
@@ -13144,7 +13173,7 @@ function drawSettings(sec) {
 
           ${xjob.error ? `<li class="impnote">${esc(xjob.error)}</li>` : ''}
 
-          ${row(tr('Folders'), `<b>${xjob.folders_total ? `${num(xjob.folders_done)} of ${num(xjob.folders_total)}` : xrunning ? 'Looking' : '0'}</b>`, '', xrunning && xjob.folder ? tr('Now writing {v0}', { v0: esc(xjob.folder) }) : '')}
+          ${row(tr('Folders'), `<b>${xjob.folders_total ? `${tr('{done} of {total}', { done: num(xjob.folders_done), total: num(xjob.folders_total) })}` : xrunning ? tr('Looking') : '0'}</b>`, '', xrunning && xjob.folder ? tr('Now writing {v0}', { v0: esc(xjob.folder) }) : '')}
 
           ${row(tr('Messages'), `<b class="strong">${num(xjob.messages)}</b>`)}
 
@@ -13206,14 +13235,14 @@ function drawSettings(sec) {
     install: () => {
       const HOW = {
         ios: [
-          'iPhone and iPad',
+          tr('iPhone and iPad'),
 
           [
-            'Open foldoy in Safari.',
+            tr('Open foldoy in Safari.'),
 
             tr("Tap <b>Share</b>. If you don't see it, tap <b>•••</b> first."),
 
-            `Tap <b>${tr('Add to Home Screen')}</b>, then <b>${tr('Add')}</b>.`,
+            `${tr('Tap')} <b>${tr('Add to Home Screen')}</b>, ${tr('then')} <b>${tr('Add')}</b>.`,
           ],
         ],
 
@@ -13221,30 +13250,30 @@ function drawSettings(sec) {
           'Android',
 
           [
-            'Open foldoy in Chrome.',
+            tr('Open foldoy in Chrome.'),
 
-            'Tap the menu <b>⋮</b> at the top right.',
+            `${tr('Tap the menu')} <b>⋮</b> ${tr('at the top right.')}`,
 
-            `Tap <b>${tr('Install app')}</b> or <b>${tr('Add to Home screen')}</b>, and confirm.`,
+            `${tr('Tap')} <b>${tr('Install app')}</b> ${tr('or')} <b>${tr('Add to Home screen')}</b>, ${tr('and confirm.')}`,
           ],
         ],
 
         desk: [
-          'Chrome or Edge on a computer',
+          tr('Chrome or Edge on a computer'),
 
           [
-            'Click the install icon at the right end of the address bar.',
-            `Click <b>${tr('Install')}</b>.`,
+            tr('Click the install icon at the right end of the address bar.'),
+            `${tr('Click')} <b>${tr('Install')}</b>.`,
           ],
         ],
 
         mac: [
-          'Safari on a Mac',
+          tr('Safari on a Mac'),
 
           [
-            `Choose <b>${tr('File')}</b>, <b>${tr('Add to Dock')}</b>. This needs macOS Sonoma or later.`,
+            `${tr('Choose')} <b>${tr('File')}</b>, <b>${tr('Add to Dock')}</b>。${tr('This needs macOS Sonoma or later.')}`,
 
-            `Click <b>${tr('Add')}</b>.`,
+            `${tr('Click')} <b>${tr('Add')}</b>.`,
           ],
         ],
       };
@@ -13268,7 +13297,7 @@ function drawSettings(sec) {
 
       return `
 
-      ${installAsk ? group('h-inst-now', tr('This browser'), `<ul class="kv">${row(tr('Install foldoy'), '', `<button class="pill light sm" type="button" data-set="install-now">${tr('Install')}</button>`)}</ul>`) : ''}
+      ${installAsk ? group('h-inst-now', tr('This browser'), `<ul class="kv">${row(tr('Install foldoy'), `<button class="pill light sm" type="button" data-set="install-now">${tr('Install')}</button>`)}</ul>`) : ''}
 
       ${order.map(k => group(`h-inst-${k}`, HOW[k][0], `<div class="form"><ol class="howto">${HOW[k][1].map(t => `<li>${t}</li>`).join('')}</ol></div>`)).join('')}`;
     },
@@ -13328,7 +13357,9 @@ function drawSettings(sec) {
               ? 'Not with privacy+, which keeps your key on your devices only.'
               : aa.blocked === 'own'
                 ? 'Not with your own PGP key. Add that key to your app instead.'
-                : 'Apple Mail, Outlook or the Gmail app. New mail is stored readable instead of encrypted.',
+                : tr(
+                    'Apple Mail, Outlook or the Gmail app. New mail is stored readable instead of encrypted.',
+                  ),
 
             'appr',
           )}
@@ -13341,7 +13372,7 @@ function drawSettings(sec) {
           asking
             ? `<form class="form" id="aaf" novalidate>
 
-          <p class="t">${setMode === 'aa-on' ? 'New mail will stay readable on our server.' : 'New mail will be encrypted with your key again.'}</p>
+          <p class="t">${setMode === 'aa-on' ? tr('New mail will stay readable on our server.') : tr('New mail will be encrypted with your key again.')}</p>
 
           <label class="label" for="aapw">${tr('Your login password')}</label><div class="field"><input id="aapw" type="password" autocomplete="current-password"></div>
 
@@ -13380,7 +13411,9 @@ function drawSettings(sec) {
                       : btn(`app-rv-${x.id}`, tr('Revoke')),
 
                     setMode === `app-rv-${x.id}`
-                      ? 'New sign-ins with it stop at once. An app already connected may finish sending what it is sending.'
+                      ? tr(
+                          'New sign-ins with it stop at once. An app already connected may finish sending what it is sending.',
+                        )
                       : tr('Made {v0}', { v0: made(x.created) }),
                   ),
                 )
@@ -13472,9 +13505,9 @@ function drawSettings(sec) {
 
               `<div class="form"><ol class="howto">
 
-          <li>${tr('Open')}<b>${tr('Settings')}</b>, then <b>${tr('Apps')}</b>, <b>${tr('Mail')}</b>, <b>${tr('Mail Accounts')}</b>, and <b>${tr('Add Account')}</b>.</li>
+          <li>${tr('Open')}<b>${tr('Settings')}</b>, ${tr('then')} <b>${tr('Apps')}</b>, <b>${tr('Mail')}</b>, <b>${tr('Mail Accounts')}</b>, ${tr('and')} <b>${tr('Add Account')}</b>.</li>
 
-          <li>${tr('Choose')}<b>${tr('Other')}</b>, then <b>${tr('Add Mail Account')}</b>.</li>
+          <li>${tr('Choose')}<b>${tr('Other')}</b>, ${tr('then')} <b>${tr('Add Mail Account')}</b>.</li>
 
           <li>${tr('Type your name,')}<b>${esc(h.login)}</b> and the app password.</li>
 
@@ -13533,7 +13566,7 @@ function drawSettings(sec) {
 
           <li>${tr('In Thunderbird, open the menu')}<b>≡</b> and choose <b>${tr('New Account')}</b>, <b>${tr('Email')}</b>.</li>
 
-          <li>${tr('Type your name,')}<b>${esc(h.login)}</b> and the app password, and press <b>${tr('Continue')}</b>. Thunderbird fills in the server settings. If it doesn't, press <b>${tr('Configure manually')}</b> and type the settings above.</li>
+          <li>${tr('Type your name,')}<b>${esc(h.login)}</b> and the app password, ${tr('and press')} <b>${tr('Continue')}</b>. Thunderbird fills in the server settings. If it doesn't, press <b>${tr('Configure manually')}</b> and type the settings above.</li>
 
           <li>${tr('Press')} <b>${tr('Done')}</b>.</li>
 
@@ -13542,7 +13575,7 @@ function drawSettings(sec) {
               ? `<li>${tr('Add your own PGP key in')}<b>${tr('Account Settings')}</b>, <b>${tr('End-To-End Encryption')}</b>.</li>`
               : `<li>${tr('Download the key file above.')}</li>
 
-          <li>${tr('Open')}<b>${tr('Account Settings')}</b>, then <b>${tr('End-To-End Encryption')}</b>, and press <b>${tr('Add Key')}</b>.</li>
+          <li>${tr('Open')}<b>${tr('Account Settings')}</b>, ${tr('then')} <b>${tr('End-To-End Encryption')}</b>, ${tr('and press')} <b>${tr('Add Key')}</b>.</li>
 
           <li>${tr('Choose')}<b>${tr('Import an existing OpenPGP Key')}</b>, pick the file and type its passphrase.</li>
 
@@ -13592,9 +13625,9 @@ function drawSettings(sec) {
 
       ['Mail', ['mail', 'screener', 'appearance', 'apps', 'install']],
 
-      ['Privacy and security', ['security', 'privacy', 'pgp']],
+      [tr('Privacy and security'), ['security', 'privacy', 'pgp']],
 
-      ['Moving your mail', ['import', 'switch', 'export']],
+      [tr('Moving your mail'), ['import', 'switch', 'export']],
     ]
 
       .map(([g, ks]) => {
@@ -14060,7 +14093,7 @@ function drawSettings(sec) {
         } else {
           await account.ppTurnOff($('#ppw').value, k, S.me, tfa());
 
-          toast('privacy+ is off');
+          toast(tr('privacy+ is off'));
         }
 
         setMode = null;
@@ -14111,7 +14144,7 @@ function drawSettings(sec) {
       try {
         await account.ppUnlock(k, S.me);
 
-        pgp.download(await account.ppBackup(S.me, k), 'foldoy-privacy-plus-backup.asc');
+        pgp.download(await account.ppBackup(S.me, k), 'ciphermail-privacy-plus-backup.asc');
 
         $('#ppbk').value = '';
 
@@ -15005,7 +15038,7 @@ document.addEventListener('click', async e => {
           },
         ),
 
-        'foldoy-backup-codes.txt',
+        'ciphermail-backup-codes.txt',
       );
 
     if (t.dataset.set === 'app-done') {
@@ -15019,7 +15052,7 @@ document.addEventListener('click', async e => {
 
       if (k.error) return toast(k.error);
 
-      pgp.download(k.blob, 'foldoy-keys-for-mail-apps.asc');
+      pgp.download(k.blob, 'ciphermail-keys-for-mail-apps.asc');
 
       appKeyPass = k.code;
 
@@ -15043,7 +15076,7 @@ document.addEventListener('click', async e => {
 
       if (k.error) return toast(k.error);
 
-      pgp.download(k.blob, 'foldoy-private-key.asc');
+      pgp.download(k.blob, 'ciphermail-private-key.asc');
 
       keyPass = k.code;
 
@@ -15051,7 +15084,7 @@ document.addEventListener('click', async e => {
     }
 
     if (t.dataset.set === 'pubfile')
-      return pgp.download(pgp.publicFile(S.me.address, S.me.keys), 'foldoy-public-key.asc');
+      return pgp.download(pgp.publicFile(S.me.address, S.me.keys), 'ciphermail-public-key.asc');
 
     if (t.dataset.set === 'install-now') {
       const ask = installAsk;
@@ -15273,7 +15306,7 @@ document.addEventListener('click', async e => {
           { type: 'text/plain' },
         ),
 
-        'foldoy-recovery-code.txt',
+        'ciphermail-recovery-code.txt',
       );
 
     if (t.dataset.set === 'rc-done') {
@@ -15284,7 +15317,7 @@ document.addEventListener('click', async e => {
 
     if (t.dataset.set === 'pp-backup') {
       if (ppBackup) {
-        pgp.download(await account.ppBackup(S.me, ppBackup), 'foldoy-privacy-plus-backup.asc');
+        pgp.download(await account.ppBackup(S.me, ppBackup), 'ciphermail-privacy-plus-backup.asc');
 
         return;
       }
@@ -16865,9 +16898,9 @@ function movingStep(myAddr) {
 
   const sub = x =>
     x.state === 'ignored'
-      ? 'Ignored'
+      ? tr('Ignored')
       : x.by_hand
-        ? 'Marked moved'
+        ? tr('Marked moved')
         : x.state === 'moved'
           ? tr('Moved. Wrote to your foldoy address on {v0}.', { v0: longDay(x.last_new) })
           : tr('{count} messages to your old address, the last on {date}', {
@@ -16884,9 +16917,9 @@ function movingStep(myAddr) {
         ? `<button class="pill line sm" type="button" data-mv="${esc(x.id)}" data-mark="" aria-label="${tr('Undo for {name}', { name: esc(x.name) })}">${tr('Undo')}</button>`
         : '';
 
-  return `<p class="t">These services still write to your old address. Change the email address on each to ${esc(myAddr)}.</p>
+  return `<p class="t">${tr('These services still write to your old address. Change the email address on each to {address}.', { address: esc(myAddr) })}</p>
 
-    <p class="mvc"><b>${num(d.left)}</b> left <b>${num(d.done)}</b> moved${d.ignored ? ` <b>${num(d.ignored)}</b> ignored` : ''}${running ? `<span class="dim">${tr('Looking through your mail again')}</span>` : ''}</p>
+    <p class="mvc">${tr('{left} left, {done} moved{ignored}.', { left: num(d.left), done: num(d.done), ignored: d.ignored ? `, ${num(d.ignored)} ${tr('ignored')}` : '' })}${running ? `<span class="dim">${tr('Looking through your mail again')}</span>` : ''}</p>
 
     <ul class="mvl">${shown.map(x => `<li class="${x.state}"><span class="mvn"><b>${esc(x.name)}</b><small>${esc(x.domain)}</small><small>${esc(sub(x))}</small></span><span class="mva">${acts(x)}</span></li>`).join('')}</ul>
 
@@ -16907,7 +16940,7 @@ function movingLine() {
   const n = S.mv?.left || 0;
 
   return n
-    ? `<p class="mvline"><a href="#/settings/switch">${n} ${n === 1 ? 'service still writes' : 'services still write'} to your old address</a></p>`
+    ? `<p class="mvline"><a href="#/settings/switch">${n === 1 ? tr('1 service still writes to your old address') : tr('{count} services still write to your old address', { count: n })}</a></p>`
     : '';
 }
 
@@ -16983,7 +17016,7 @@ function screenerSettings({ group, row }) {
 
         lede: d?.on
           ? 'Senders you say no to are blocked: their mail goes to Junk. Turning the screener off moves waiting mail to your Inbox.'
-          : 'Mail between foldoy addresses never waits.',
+          : tr('Mail between foldoy addresses never waits.'),
       },
     )}
 
