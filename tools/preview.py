@@ -66,19 +66,39 @@ def base_context(mode="login"):
     }
 
 
+def ensure_demo(request):
+    if "demo" in request.GET:
+        return None
+    query = request.GET.copy()
+    query["demo"] = "1"
+    return HttpResponseRedirect(f"{request.path}?{query.urlencode()}")
+
+
 def inbox(request):
+    redirect = ensure_demo(request)
+    if redirect:
+        return redirect
     return render(request, "mail/inbox.html", base_context())
 
 
 def signup(request):
+    redirect = ensure_demo(request)
+    if redirect:
+        return redirect
     return render(request, "mail/auth.html", base_context("signup"))
 
 
 def login(request):
+    redirect = ensure_demo(request)
+    if redirect:
+        return redirect
     return render(request, "mail/auth.html", base_context("login"))
 
 
 def locked(request, token):
+    redirect = ensure_demo(request)
+    if redirect:
+        return redirect
     return render(request, "mail/locked.html", base_context())
 
 
@@ -121,6 +141,7 @@ configure()
 urlpatterns = [
     path("", lambda request: HttpResponseRedirect("/inbox/?demo")),
     path("inbox/", inbox),
+    path("mail/", lambda request: HttpResponseRedirect("/inbox/?demo")),
     path("signup/", signup, name="signup"),
     path("login/", login, name="login"),
     path("locked/<str:token>/", locked),
