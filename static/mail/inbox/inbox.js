@@ -493,8 +493,7 @@ const tone = p => {
   return 't' + (h % 8);
 };
 
-const MARK =
-  '<svg class="mk" viewBox="0 0 100 100" aria-hidden="true"><path d="M14 47.75H76A31 31 0 0 0 14 47.75Z"/><path d="M24 52.25H86A31 31 0 0 1 24 52.25Z"/></svg>';
+const MARK = '<img class="mk" src="/static/mail/shared/logo.svg" alt="">';
 
 const avatar = (p, cls = '') =>
   `<span class="av ${tone(p)}${cls}" aria-hidden="true">${tone(p) === 'house' ? MARK : esc(initials(p))}${p?.brand && tone(p) !== 'house' ? `<img class="logo" src="/mail/api/logo?d=${encodeURIComponent(p.brand)}&amp;s=${encodeURIComponent(p.brand_sig || '')}" alt="" loading="lazy" decoding="async">` : ''}</span>`;
@@ -876,7 +875,7 @@ function bannedPane(e) {
 
   pane.innerHTML = `<div class="blank"><div class="state lockst">
 
-    <svg class="lockmark" viewBox="0 0 100 100" aria-label="CipherMail"><path d="M14 47.75H76A31 31 0 0 0 14 47.75Z"/><path d="M24 52.25H86A31 31 0 0 1 24 52.25Z"/></svg>
+    <img class="lockmark" src="/static/mail/shared/logo.svg" alt="CipherMail">
 
     <h2>${tr('This account is locked.')}</h2>
 
@@ -1144,7 +1143,7 @@ function lockedPane() {
 
   pane.innerHTML = `<div class="blank"><div class="state lockst"${T ? ` lang="${cz}" dir="${T.rtl ? 'rtl' : 'ltr'}"` : ''}>
 
-    <svg class="lockmark" viewBox="0 0 100 100" aria-label="CipherMail"><path d="M14 47.75H76A31 31 0 0 0 14 47.75Z"/><path d="M24 52.25H86A31 31 0 0 1 24 52.25Z"/></svg>
+    <img class="lockmark" src="/static/mail/shared/logo.svg" alt="CipherMail">
 
     <h2>${h}</h2>
 

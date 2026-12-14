@@ -746,9 +746,9 @@ body[data-demo='1'] .demo-mark {
 }
 .rail-top .word .logo {
   flex: none;
-  width: 22px;
-  height: 22px;
-  fill: currentColor;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
 }
 .rail .rail-x {
   display: none;

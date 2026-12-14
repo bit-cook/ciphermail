@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="title">
+  <title id="title">CipherMail</title>
+  <defs>
+    <linearGradient id="bg" x1="12" y1="6" x2="90" y2="96" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#18251F"/>
+      <stop offset="0.52" stop-color="#0A100D"/>
+      <stop offset="1" stop-color="#050706"/>
+    </linearGradient>
+    <linearGradient id="jade" x1="18" y1="20" x2="54" y2="82" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A8F0D2"/>
+      <stop offset="0.38" stop-color="#4CC79D"/>
+      <stop offset="1" stop-color="#155840"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="48" y1="18" x2="84" y2="82" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F6E3B7"/>
+      <stop offset="0.42" stop-color="#D1AC69"/>
+      <stop offset="1" stop-color="#8B652F"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="20" y1="16" x2="82" y2="86" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F7E8C6"/>
+      <stop offset="0.5" stop-color="#C9A565"/>
+      <stop offset="1" stop-color="#7E5C31"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="3" y="3" width="94" height="94" rx="25" fill="url(#bg)" stroke="url(#edge)" stroke-opacity="0.58" stroke-width="1.6"/>
+  <rect x="8" y="8" width="84" height="84" rx="21" fill="none" stroke="#E6CF9F" stroke-opacity="0.14" stroke-width="1"/>
+
+  <!-- left tally: issued half, with tiger ear and tail notches -->
+  <path d="m24 18-8 8 2 12-4 8 4 12-2 14 8 10h18l6-6-4-8 5-8-4-8 5-8-4-8 5-8-6-6Z" fill="url(#jade)" stroke="url(#edge)" stroke-width="2.1" stroke-linejoin="round"/>
+  <path d="m25 24-4 6 2 9-3 7 3 9-2 10 5 7h12l3-5-3-7 4-7-3-7 4-7-3-7 4-7-4-5Z" fill="#08130E" fill-opacity="0.26" stroke="#D8FFEE" stroke-opacity="0.32" stroke-width="1"/>
+
+  <!-- right tally: matching court half -->
+  <path d="m76 18 8 8-2 12 4 8-4 12 2 14-8 10H58l-6-6 4-8-5-8 4-8-5-8 4-8-4-8 6-6Z" fill="url(#gold)" stroke="url(#edge)" stroke-width="2.1" stroke-linejoin="round"/>
+  <path d="m75 24 4 6-2 9 3 7-3 9 2 10-5 7H62l-3-5 3-7-4-7 3-7-4-7 3-7-4-7 4-5Z" fill="#160F06" fill-opacity="0.24" stroke="#FFF1CE" stroke-opacity="0.34" stroke-width="1"/>
+
+  <!-- one tiger eye on each matching half -->
+  <path d="m25 39 11 3-8 5Z" fill="#F6E8C9" stroke="#C9A565" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="m75 39-11 3 8 5Z" fill="#F6E8C9" stroke="#C9A565" stroke-width="1.1" stroke-linejoin="round"/>
+
+  <!-- aligned inscription strokes: only meaningful when the halves meet -->
+  <path d="M25 32h13M25 38h9M62 32h13M71 38h9" stroke="#F4E6C8" stroke-width="2" stroke-linecap="round"/>
+  <path d="M25 58h13M25 64h9M62 58h13M71 64h9" stroke="#F4E6C8" stroke-opacity="0.82" stroke-width="2" stroke-linecap="round"/>
+  <path d="M31 44v7M69 44v7" stroke="#0A1712" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- the seam closes into one keyhole -->
+  <path d="M50 18v64" stroke="#050807" stroke-width="3.2"/>
+  <path d="M50 20v62" stroke="#F4E6C8" stroke-opacity="0.42" stroke-width="1"/>
+  <circle cx="50" cy="47" r="9.2" fill="#060A08" stroke="url(#edge)" stroke-width="2.4"/>
+  <circle cx="50" cy="47" r="4.1" fill="#F4E6C8"/>
+  <path d="M48.4 50h3.2v8.2h-3.2Z" fill="#F4E6C8"/>
+
+  <!-- joined envelope gesture -->
+  <path d="m20 72 30 17 30-17" fill="none" stroke="url(#edge)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="m25 75 25 14 25-14" fill="none" stroke="#0A1712" stroke-opacity="0.42" stroke-width="1.2"/>
+
+  <!-- cinnabar validation seal -->
+  <rect x="46" y="82" width="8" height="8" rx="1.8" fill="#B64735" stroke="#E89A7C" stroke-width="1"/>
+  <path d="M48.5 85h3M50 83.5v3" stroke="#F8D9C9" stroke-width="1" stroke-linecap="round"/>
+</svg>

@@ -88,7 +88,7 @@ python tools/preview.py
 
 ## 品牌与许可
 
-CipherMail 是社区维护的非官方衍生项目，与 Foldoy 官方无隶属关系。AGPL-3.0 不授予 Foldoy 商标、Logo 或域名使用权；公开部署前请确认品牌使用边界，并在界面中保留明显的源码入口和修改声明。
+CipherMail 是社区维护的非官方衍生项目，与 Foldoy 官方无隶属关系。Logo 以“两半虎符合符”为核心：左右符牌错位咬合、铭文对齐，合拢后形成完整密钥孔，象征只有双方相合才能验证与解密。AGPL-3.0 不授予 Foldoy 商标、Logo 或域名使用权；公开部署前请确认品牌使用边界，并在界面中保留明显的源码入口和修改声明。
 
 第三方库保留各自许可证：OpenPGP LGPL-3.0、DOMPurify Apache-2.0、hash-wasm MIT、Geist OFL-1.1。
 

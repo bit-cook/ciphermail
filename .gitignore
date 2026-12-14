@@ -2,3 +2,4 @@
 .preview-static/
 __pycache__/
 *.py[cod]
+*.miora

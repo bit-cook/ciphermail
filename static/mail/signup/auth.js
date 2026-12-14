@@ -744,7 +744,7 @@ $('#picker').classList.remove('pre');
   box.appendChild(cv);
   box.classList.add('cv');
   const halves = new Path2D(
-    'M14 47.75H76A31 31 0 0 0 14 47.75Z M24 52.25H86A31 31 0 0 1 24 52.25Z',
+    'm24 18-8 8 2 12-4 8 4 12-2 14 8 10h18l6-6-4-8 5-8-4-8 5-8-4-8 5-8-6-6Zm52 0 8 8-2 12 4 8-4 12 2 14-8 10H58l-6-6 4-8-5-8 4-8-5-8 4-8-4-8 6-6Z',
   );
   let S = 0;
   const size = () => {
