@@ -655,7 +655,7 @@ textarea::placeholder {
   right: 260px;
   height: 22px;
   padding: 0 8px;
-  display: inline-flex;
+  display: none;
   align-items: center;
   border-radius: var(--r-sm);
   background: transparent;
@@ -665,6 +665,9 @@ textarea::placeholder {
     500 12px/1 'Geist',
     system-ui,
     sans-serif;
+}
+body[data-demo='1'] .demo-mark {
+  display: inline-flex;
 }
 
 .app {

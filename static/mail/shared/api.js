@@ -22,6 +22,7 @@ if (DEMO)
   document.cookie = `foldoy_demo=1; path=/; samesite=lax${location.protocol === 'https:' ? '; secure' : ''}`;
 if (DEMO && typeof document !== 'undefined')
   addEventListener('DOMContentLoaded', () => {
+    document.body.dataset.demo = '1';
     const b = document.createElement('div');
     b.className = 'demo-mark';
     b.textContent = tr('Demo data');

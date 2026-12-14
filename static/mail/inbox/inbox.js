@@ -1676,7 +1676,7 @@ function renderRail() {
 
   if (dm && acct && !phone()) {
     const prefs = acct.querySelector('.pref-controls');
-    if (prefs) acct.insertBefore(dm, prefs.nextSibling);
+    if (prefs) acct.insertBefore(dm, prefs);
     else acct.prepend(dm);
 
     dm.classList.add('inbar');
