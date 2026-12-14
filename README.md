@@ -13,7 +13,7 @@
 
 ## 界面预览
 
-![CipherMail 收件箱示例](docs/preview.png)
+![CipherMail 收件箱示例](docs/preview-inbox.png)
 
 演示数据统一使用 `demo.email` 示例域名，人物采用 Alice、Bob、Charlie、Eve、Mallory、Trent 等密码学经典示例名称。演示徽标只出现在本地演示模式，正式环境不会显示。
 
@@ -199,7 +199,7 @@ python tools/verify-vendor.py
 | `tools/` | 国际化校验、文案提取和 vendor 校验工具 |
 | `docs/index.html` | 单文件项目官网 |
 | `docs/security.md` | 加密、隐私和威胁模型说明 |
-| `docs/preview.png` | README 示例图 |
+| `docs/preview-inbox.png` | README 示例图 |
 
 ## 兼容性与升级
 
